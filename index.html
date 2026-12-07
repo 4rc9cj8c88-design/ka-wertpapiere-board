@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+</head>
+<body>
+<title>KA Wertpapiere Board</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+<style>
+/* Layout: TaskCards-Pinnwand – Verlaufshintergrund, Spalten nebeneinander (horizontal scrollbar), weiße Karten, Karte öffnet sich groß */
+:root{
+  --grad-a:#1f5cb4; --grad-b:#5d36c2;
+  --card:#ffffff; --ink:#1d2433; --muted:#5b6478; --line:#e2e6ef; --soft:#f3f5fa;
+  --learn:#1b6fd1; --ex:#2b8a3e; --exam:#b86e00; --game:#7b3fc4;
+  --ok:#2b8a3e; --bad:#c62828;
+  --font:"Roboto",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --mono:"Roboto Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--grad-b)}
+body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);
+  background:linear-gradient(135deg,var(--grad-a) 0%,var(--grad-b) 100%) fixed;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
+button,select,input,textarea{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
+
+/* Kopf */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:20px 14px;color:#fff}
+.top h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:.2px;text-wrap:balance}
+.top p{margin:4px 0 0;opacity:.85;font-size:.95rem}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{border:0;border-radius:18px;padding:7px 14px;background:rgba(255,255,255,.16);color:#fff;font-weight:500;font-size:.9rem}
+.chip[aria-pressed="true"]{background:#fff;color:var(--grad-b)}
+.progress{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:18px;padding:6px 12px;font-size:.88rem;font-variant-numeric:tabular-nums}
+.bar{width:110px;height:7px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;background:#7ee08f;width:0}
+
+/* Pinnwand */
+.board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.col{flex:0 0 300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-width:0}
+.colhead{color:#fff;padding:4px 2px 2px}
+.colhead h2{margin:0;font-size:1.05rem;font-weight:700}
+.colhead span{font-size:.8rem;opacity:.8}
+.card{display:block;width:100%;text-align:left;border:0;padding:0;background:var(--card);color:var(--ink);border-radius:6px;box-shadow:0 1px 3px rgba(20,20,60,.25);overflow:hidden}
+.card:hover{box-shadow:0 3px 10px rgba(20,20,60,.35)}
+.card .band{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
+.k-learn .band{background:var(--learn)} .k-ex .band{background:var(--ex)} .k-exam .band{background:var(--exam)} .k-game .band{background:var(--game)}
+.card .inner{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
+.card h3{margin:0;font-size:1rem;font-weight:700;line-height:1.3}
+.card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.4}
+.card .meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);padding-top:4px;border-top:1px solid var(--line);margin-top:4px;font-variant-numeric:tabular-nums}
+.st{border-radius:10px;padding:2px 8px;background:var(--soft);font-weight:500}
+.st.done{background:#e3f4e6;color:var(--ok)}
+.st.part{background:#fff4dc;color:#8a5a00}
+.card.done{opacity:.92}
+.card.done h3::after{content:" ✓";color:var(--ok)}
+
+/* Detailansicht */
+.overlay{position:fixed;inset:0;background:rgba(15,15,40,.55);z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;
+  padding:calc(24px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--card);border-radius:8px;width:100%;max-width:780px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden}
+.sheet .band{padding:10px 18px;color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet .band button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:16px;padding:4px 12px;font-weight:700;letter-spacing:0;text-transform:none;font-size:.85rem}
+.sheet.k-learn .band{background:var(--learn)} .sheet.k-ex .band{background:var(--ex)} .sheet.k-exam .band{background:var(--exam)} .sheet.k-game .band{background:var(--game)}
+.content{padding:18px 22px 22px;font-size:1rem;line-height:1.55}
+.content h2{margin:0 0 4px;font-size:1.4rem;line-height:1.25;text-wrap:balance}
+.content .src{color:var(--muted);font-size:.82rem;margin:0 0 14px}
+.content h4{margin:18px 0 6px;font-size:1rem}
+.content p{margin:8px 0}
+.content ul,.content ol{margin:6px 0;padding-left:22px}
+.content li{margin:3px 0}
+.tbl{overflow-x:auto;margin:10px 0}
+.tbl table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:420px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tbl th{background:var(--soft)}
+.num{font-variant-numeric:tabular-nums;text-align:right!important;white-space:nowrap}
+.box{background:var(--soft);border-radius:6px;padding:10px 14px;margin:10px 0}
+.box.merke{background:#fff6e0;border:1px solid #f1d9a0}
+.box.merke b:first-child{color:#8a5a00}
+.situ{background:#fbf3e2;border:1px solid #ecd6a8;border-radius:6px;padding:12px 14px;margin:0 0 14px;font-size:.95rem}
+.situ b{display:block;margin-bottom:4px}
+.formula{font-family:var(--mono);background:#eef2fb;border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap;font-size:.9rem}
+.steps{counter-reset:s;list-style:none;padding-left:0}
+.steps>li{counter-increment:s;position:relative;padding-left:34px;margin:10px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--learn);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}
+
+.part{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
+.part.ok{border-color:#9fd5a9;background:#f4fbf5}
+.q{font-weight:500;margin-bottom:8px}
+.q .pn{display:inline-block;min-width:28px;color:var(--muted);font-weight:700}
+.opts{display:flex;flex-direction:column;gap:6px}
+.opts label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+.opts label.right{border-color:var(--ok);background:#e9f6ec}
+.opts label.wrong{border-color:var(--bad);background:#fdecec}
+.opts input{margin-top:4px}
+.match{display:flex;flex-direction:column;gap:8px}
+.match .row{display:grid;grid-template-columns:1fr minmax(140px,220px);gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.match .row>span{min-width:0}
+.match select{width:100%;padding:6px;border:1px solid #c5cbd8;border-radius:6px;background:#fff;color:var(--ink)}
+.match select.right{border-color:var(--ok);background:#e9f6ec}
+.match select.wrong{border-color:var(--bad);background:#fdecec}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.inrow input{width:150px;padding:7px 9px;border:1px solid #c5cbd8;border-radius:6px;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+.inrow input.small{width:70px;text-align:center}
+.inrow input.right{border-color:var(--ok);background:#e9f6ec}
+.inrow input.wrong{border-color:var(--bad);background:#fdecec}
+textarea{width:100%;min-height:90px;padding:8px 10px;border:1px solid #c5cbd8;border-radius:6px;color:var(--ink);background:#fff;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{border:0;border-radius:6px;padding:7px 14px;background:var(--ex);color:#fff;font-weight:500}
+.btn.ghost{background:transparent;color:var(--grad-b);border:1px solid #c9c2ee}
+.btn.learn{background:var(--learn)}
+.fb{font-weight:500;font-size:.92rem}
+.fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
+.sol{margin-top:10px;background:#f0f7ff;border-left:0;border-radius:6px;padding:10px 14px;font-size:.95rem}
+.sol>b:first-child{display:block;color:var(--learn);margin-bottom:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 22px;background:var(--soft)}
+.foot .nav{display:flex;gap:8px}
+
+/* Schwedenrätsel */
+.ws{display:grid;grid-template-columns:repeat(20,var(--cell));gap:2px;--cell:clamp(14px,calc((100vw - 90px)/20),30px);margin:10px 0;width:max-content}
+.wsw{overflow-x:auto}
+.ws button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:3px;background:var(--soft);color:var(--ink);font-family:var(--mono);font-size:calc(var(--cell)*.55);font-weight:500;line-height:1}
+.ws button.sel{background:#ffd54f}
+.ws button.f{background:#bfe6c6}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.found span{background:#e3f4e6;color:var(--ok);border-radius:12px;padding:2px 10px;font-size:.85rem;font-weight:500}
+.found span.miss{background:var(--soft);color:var(--muted)}
+
+/* Karteikarten */
+.flash{border:1px solid var(--line);border-radius:10px;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;margin:12px 0;background:#fff}
+.flash .term{font-size:1.4rem;font-weight:700}
+.flash .def{font-size:1rem;line-height:1.5;max-width:560px}
+.flash small{color:var(--muted);margin-bottom:8px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.check input{margin-top:4px;width:18px;height:18px}
+@media (max-width:520px){
+  .col{flex-basis:84vw}
+  .content{padding:16px}
+  .foot{padding:12px 16px}
+  .match .row{grid-template-columns:1fr}
+  .overlay{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+
+<header class="top">
+  <div>
+    <h1>KA Wertpapiere · Brecht</h1>
+    <p>LF 8 · Aktien, Kapitalerhöhung, Anleihen, Risiken, Rendite</p>
+  </div>
+  <div class="tools">
+    <div class="progress" title="Gelöste Übungskarten"><span id="pText">0 / 0 Übungen</span><div class="bar"><i id="pBar"></i></div></div>
+    <button class="chip" data-f="all" aria-pressed="true">Alle</button>
+    <button class="chip" data-f="learn" aria-pressed="false">Lernen</button>
+    <button class="chip" data-f="ex" aria-pressed="false">Üben</button>
+    <button class="chip" id="openNext">Nächste offene Übung</button>
+  </div>
+</header>
+<main class="board" id="board" aria-label="Pinnwand"></main>
+<div class="overlay" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div></div>
+
+<script>
+/* ---------- Helfer ---------- */
+const r2=x=>Math.sign(x)*Math.round(Math.abs(x)*100+1e-7)/100;
+const eur=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const de=(x,d=2)=>x.toLocaleString('de-DE',{minimumFractionDigits:d,maximumFractionDigits:d});
+function parseNum(s){
+  s=String(s).replace(/[€%\s]/g,'').replace('−','-');
+  if(!s) return NaN;
+  if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.');
+  else if(/^-?\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  return parseFloat(s);
+}
+function d360(a,b){
+  let [d1,m1,y1]=a.split('.').map(Number),[d2,m2,y2]=b.split('.').map(Number);
+  d1=Math.min(d1,30);d2=Math.min(d2,30);
+  return (y2-y1)*360+(m2-m1)*30+(d2-d1);
+}
+const tbl=(head,rows,numCols=[])=>'<div class="tbl"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(numCols.includes(i)?' class="num"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+
+/* ---------- Renditerechnung ---------- */
+function rcalc(p){
+  const kw=r2(p.nw*p.kk/100), prov=r2(.005*Math.max(kw,p.nw)), court=r2(p.nw*.00075), bpg=p.bpg||0;
+  const kauf=r2(kw+prov+court+bpg);
+  const vw=r2(p.nw*p.vk/100), prov2=r2(.005*Math.max(vw,p.nw)), verk=r2(vw-prov2-court-bpg);
+  const tage=d360(p.kd,p.vd), gv=r2(verk-kauf-p.dep), gv360=r2(gv*360/tage), zins=r2(p.nw*p.z/100), je=r2(zins+gv360), ren=je/kauf*100;
+  return {kw,prov,court,bpg,kauf,vw,prov2,verk,tage,gv,gv360,zins,je,ren};
+}
+function rWeg(p){
+  const c=rcalc(p);
+  return `<ol class="steps">
+  <li><b>Zinsertrag pro Jahr:</b> ${eur(p.nw)} × ${de(p.z,2)} % = <b>${eur(c.zins)}</b></li>
+  <li><b>Kaufpreis:</b> Kurswert ${eur(p.nw)} × ${de(p.kk,2)} % = ${eur(c.kw)}<br>+ Provision 0,5 % von ${eur(Math.max(c.kw,p.nw))}${c.kw<p.nw?' (Nennwert, weil höher)':''} = ${eur(c.prov)}<br>+ Courtage 0,75 ‰ vom Nennwert = ${eur(c.court)}${c.bpg?'<br>+ Börsenplatzgebühr '+eur(c.bpg):''}<br>= <b>${eur(c.kauf)}</b><br><br>
+  <b>Verkaufserlös:</b> Kurswert ${eur(p.nw)} × ${de(p.vk,2)} % = ${eur(c.vw)}<br>− Provision 0,5 % von ${eur(Math.max(c.vw,p.nw))}${c.vw<p.nw?' (Nennwert, weil höher)':''} = ${eur(c.prov2)}<br>− Courtage ${eur(c.court)}${c.bpg?'<br>− Börsenplatzgebühr '+eur(c.bpg):''}<br>= <b>${eur(c.verk)}</b></li>
+  <li><b>Gewinn/Verlust während der Laufzeit:</b> ${eur(c.verk)} − ${eur(c.kauf)} − Depotgebühr ${eur(p.dep)} = <b>${eur(c.gv)}</b></li>
+  <li><b>Anlagedauer (30/360):</b> ${p.kd} bis ${p.vd} = <b>${c.tage} Tage</b></li>
+  <li><b>Auf 360 Tage umrechnen:</b> ${eur(c.gv)} × 360 / ${c.tage} = <b>${eur(c.gv360)}</b></li>
+  <li><b>Durchschnittlicher Jahresertrag:</b> ${eur(c.zins)} ${c.gv360<0?'−':'+'} ${eur(Math.abs(c.gv360))} = ${eur(c.je)}<br><b>Rendite</b> = ${eur(c.je)} × 100 / ${eur(c.kauf)} = <b>${de(c.ren,2)} % p.a.</b></li></ol>`;
+}
+const RA=[
+ {n:1,who:'Frau E.',what:'eine Unternehmensanleihe der Mercedes-Benz Group AG',kd:'22.04.2021',kk:104.5,z:5.5,nw:50000,vd:'15.10.2023',vk:109.5,bpg:2,dep:53},
+ {n:2,who:'Herr Ö.',what:'eine Anleihe der BASF AG',kd:'13.12.2019',kk:75.75,z:7,nw:20000,vd:'18.07.2023',vk:102.2,bpg:0,dep:15.10},
+ {n:3,who:'Frau S.',what:'eine Staatsanleihe von Österreich',kd:'23.06.2020',kk:107.75,z:7,nw:20000,vd:'24.05.2023',vk:105.2,bpg:5.5,dep:15.10},
+ {n:4,who:'Herr C.',what:'eine Spanienanleihe',kd:'22.04.2021',kk:97.5,z:5.5,nw:70000,vd:'15.10.2023',vk:103.5,bpg:2,dep:53},
+ {n:5,who:'Frau D.',what:'eine portugiesische Staatsanleihe',kd:'13.12.2019',kk:80.75,z:7,nw:25000,vd:'18.07.2023',vk:103.2,bpg:0,dep:15.10},
+ {n:6,who:'Herr G.',what:'eine französische Staatsanleihe',kd:'23.06.2020',kk:107.75,z:7,nw:20000,vd:'24.05.2023',vk:99.2,bpg:5.5,dep:15.10}
+];
+const RK={kd:'25.10.2019',kk:104.5,z:5.5,nw:25000,vd:'13.07.2021',vk:101.5,bpg:0,dep:35.50};
+function renditeCard(p){
+  const c=rcalc(p);
+  const ex='<b>Rechenweg</b>'+rWeg(p);
+  return {id:'rend'+p.n,kind:'ex',title:'Rendite – Aufgabe '+p.n,teaser:p.who+' · '+p.what.replace(/^eine /,''),src:'Arbeitsblatt „Renditerechnung“, Übungsaufgabe '+p.n,
+   situation:`<b>Ausgangslage</b>${p.who} kauft am ${p.kd} ${p.what} zum Kurs von ${de(p.kk,2)} %. Nennwert ${eur(p.nw)}, Zinssatz ${de(p.z,1)} %. Verkauf am ${p.vd} zum Kurs von ${de(p.vk,2)} %.<br>Gebühren bei Kauf und Verkauf: Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert${p.bpg?'; Börsenplatzgebühr '+eur(p.bpg):''}. Anteilige Depotgebühren: ${eur(p.dep)}.`,
+   parts:[
+    {t:'num',q:'Kaufpreis inkl. Gebühren (€)',a:c.kauf,tol:.05,ex},
+    {t:'num',q:'Verkaufserlös nach Gebühren (€)',a:c.verk,tol:.05,ex},
+    {t:'num',q:'Anlagedauer in Tagen (30/360)',a:c.tage,tol:0,ex},
+    {t:'num',q:'Rendite in % p.a. (2 Nachkommastellen)',a:r2(c.ren),tol:.02,ex}
+   ]};
+}
+
+/* ---------- Inhalte ---------- */
+const COLS=[
+{title:'Start',sub:'So nutzt du das Board',cards:[
+ {id:'howto',kind:'learn',title:'So funktioniert das Board',teaser:'Blau = Lernen, Grün = Übung, Ocker = Prüfungsaufgabe aus dem Musterbuch, Lila = Spiel.',
+  body:`<p>Jede Spalte ist ein Thema der Klassenarbeit. Oben in der Spalte stehen die <b>Lernkarten</b> mit Erklärungen, darunter die <b>Übungen</b>.</p>
+  <ul><li><b style="color:var(--learn)">Lernen</b>: Erklärungen aus den Arbeitsblättern von Herrn Brecht, ausgefüllt und ergänzt.</li>
+  <li><b style="color:var(--ex)">Übung</b>: Aufgaben aus den Arbeitsblättern. Zahl eintippen oder Antwort wählen, dann <i>Prüfen</i>. Der Rechenweg erscheint, sobald es stimmt oder du <i>Lösung zeigen</i> drückst.</li>
+  <li><b style="color:var(--exam)">Prüfungsaufgabe</b>: Aufgaben aus dem Musterbuch (Westermann, Prüfungsgebiet „Vermögen aufbauen und Risiken absichern“).</li>
+  <li><b style="color:var(--game)">Spiel</b>: Schwedenrätsel und Karteikarten.</li></ul>
+  <p>Bei Textaufgaben schreibst du deine Antwort ins Feld, schaust dir die Musterlösung an und hakst sie selbst ab.</p>
+  <p>Dein Fortschritt wird in diesem Browser gespeichert. Oben rechts springt <i>Nächste offene Übung</i> zur nächsten ungelösten Karte.</p>
+  <p>Zahlen kannst du deutsch eingeben: <code>1.234,56</code> oder <code>1234,56</code>.</p>`},
+ {id:'check',kind:'learn',title:'Klausur-Check',teaser:'Was du am Ende können solltest – zum Abhaken.',checklist:[
+  'Die Rechte des Aktionärs mit Paragrafen nennen',
+  'Aktienarten nach vier Kriterien unterscheiden (Kapital, Übertragung, Rechte, Ausgabezeitpunkt)',
+  'Schlagzeilen den kursbeeinflussenden Faktoren zuordnen',
+  'Den Ablauf einer Kapitalerhöhung gegen Einlagen erklären',
+  'Bezugsverhältnis, Mittelkurs und Bezugsrecht berechnen, auch mit Dividendennachteil',
+  'Die Möglichkeiten des Aktionärs inkl. Operation blanche erklären und rechnen',
+  'Anleihen beschreiben: Charakter, Emittenten, Verzinsungsarten, pari/Agio/Disagio',
+  'Risiken von Anleihen: Bonität, Zinsänderung, Währung',
+  'Aktien und Anleihen im magischen Dreieck vergleichen',
+  'Die Rendite einer Anleihe in sechs Schritten berechnen']}
+]},
+
+{title:'Aktien',sub:'Stellung, Rechte, Arten, Kurs',cards:[
+ {id:'a-was',kind:'learn',title:'Was ist eine Aktie?',teaser:'Teilhaberpapier: Der Aktionär ist Miteigentümer der AG.',src:'Arbeitsblatt „Rechtliche Stellung des Aktionärs“',
+  body:`<p>Die Aktie verbrieft ein <b>Teilhaberrecht</b> (Mitgliedschaftsrecht) an einer Aktiengesellschaft. Der Aktionär ist damit <b>Miteigentümer</b> am Grundkapital, also am <b>gezeichneten Kapital</b> der AG.</p>
+  <ul><li>Mindestgrundkapital einer AG: <b>50.000,00 €</b></li>
+  <li>Durch die Ausgabe (Emission) von Aktien beschafft sich die AG <b>Eigenkapital</b>.</li>
+  <li>In der Bilanz steht das gezeichnete Kapital auf der <b>Passivseite</b> beim Eigenkapital.</li></ul>
+  <div class="box merke"><b>Merke:</b> Aktionär = Eigentümer (Teilhaberpapier, Eigenkapital).<br>Anleihekäufer = Gläubiger (Gläubigerpapier, Fremdkapital).</div>`},
+ {id:'a-rechte',kind:'learn',title:'Rechte des Aktionärs',teaser:'Sechs Rechte aus dem Aktiengesetz – mit Paragrafen.',src:'Arbeitsblatt „Rechte des Aktionärs“',
+  body:tbl(['AktG','Recht des Aktionärs','Kurz erklärt'],[
+   ['§ 58 IV','Dividendenrecht','Anspruch auf Anteil am Bilanzgewinn, wenn die HV eine Ausschüttung beschließt'],
+   ['§ 118','Teilnahmerecht','Recht, an der Hauptversammlung teilzunehmen'],
+   ['§ 134','Stimmrecht','Abstimmen in der Hauptversammlung, nach Anteil am Grundkapital (Vorzugsaktien meist ohne)'],
+   ['§ 131','Auskunftsrecht','Der Vorstand muss in der HV Auskunft über Angelegenheiten der AG geben'],
+   ['§ 186','Bezugsrecht','Bei einer Kapitalerhöhung junge Aktien entsprechend dem bisherigen Anteil beziehen'],
+   ['§ 271','Recht auf Liquidationserlös','Anteil am Vermögen, das bei Auflösung der AG übrig bleibt']])},
+ {id:'a-arten',kind:'learn',title:'Aktienarten',teaser:'Nach Kapital, Übertragbarkeit, Rechten und Ausgabezeitpunkt.',src:'Übersicht „Die verschiedenen Aktienarten“ + Musterbuch',
+  body:tbl(['Kriterium','Aktienart','Merkmal'],[
+   ['Aufteilung des Kapitals','Nennbetragsaktie','lautet auf einen festen Betrag in Euro (mind. 1 €)'],
+   ['','Stückaktie','kein Nennwert; Anteil am Grundkapital richtet sich nach der Anzahl der Aktien'],
+   ['Übertragbarkeit','Inhaberaktie','formlos übertragbar durch Einigung und Übergabe; anonym'],
+   ['','Namensaktie','Aktionär steht im <b>Aktienregister</b>, das die <b>AG selbst</b> führt; Übertragung durch Einigung, Übergabe der indossierten Aktie und Umschreibung im Register'],
+   ['','Vinkulierte Namensaktie','Übertragung nur mit <b>Zustimmung der AG</b> (Vorstand)'],
+   ['Umfang der Rechte','Stammaktie','Normalfall: alle gesetzlichen und satzungsmäßigen Rechte, volles Stimmrecht'],
+   ['','Vorzugsaktie','meist ohne Stimmrecht, dafür höhere Dividende'],
+   ['Ausgabezeitpunkt','Alte Aktie','war schon vor der Kapitalerhöhung im Umlauf'],
+   ['','Junge Aktie','neu aus einer Kapitalerhöhung, oft anfangs mit geringerem Dividendenanspruch'],
+   ['Sonderform','Belegschaftsaktie','vergünstigt an Mitarbeiter; Vermögensbildung der Arbeitnehmer wird steuerlich gefördert']])},
+ {id:'a-kurs',kind:'learn',title:'Was bewegt den Aktienkurs?',teaser:'Sechs Einflussbereiche – von Konjunktur bis Herdentrieb.',src:'Arbeitsblatt „Kursbeeinflussende Faktoren“',
+  body:tbl(['Einflussbereich','Beispiele'],[
+   ['Kapitalmarktdaten','Zinsniveau, verfügbares Anlagekapital (Liquidität) am Markt'],
+   ['Betriebswirtschaftliche Daten der AG','Umsatz, Gewinn, Dividende, Aufträge, Management'],
+   ['Volkswirtschaftliche Entwicklung','Konjunktur, Inflation, Arbeitsmarkt, Wechselkurse'],
+   ['Politische Rahmenbedingungen','innenpolitische Steuerdebatten, außenpolitische Spannungen mit Handelspartnern'],
+   ['Markttechnische Faktoren','Kursstützungskäufe (Kurspflege), Käufe zur Erlangung einer Mehrheit, technische Erholung oder Korrektur'],
+   ['Psychologische Faktoren','Grundstimmung der Anleger, Herdentrieb, irrationales Verhalten, Panik']])+
+  `<div class="box"><b>Bulle und Bär:</b> bullish = optimistisch, steigende Kurse erwartet. Bearish = pessimistisch, fallende Kurse erwartet.</div>`},
+ {id:'a-ue-kurs',kind:'ex',title:'Schlagzeilen zuordnen',teaser:'Sechs Börsen-Schlagzeilen, sechs Einflussbereiche.',src:'Arbeitsblatt „Kursbeeinflussende Faktoren“',
+  parts:[{t:'match',q:'Ordne jede Schlagzeile einem Einflussbereich zu.',
+   opts:['Kapitalmarktdaten','Betriebswirtschaftliche Daten der AG','Volkswirtschaftliche Entwicklung','Politische Rahmenbedingungen','Markttechnische Faktoren','Psychologische Faktoren'],
+   items:[['„Konjunktur gewinnt an Fahrt!“',2],['„Es herrscht eine bearische Marktstimmung.“',5],['„Russland reduziert die Gasexporte“',3],['„Seltag AG erhöht erneut die Dividende“',1],['„Experten rechnen mit einer technischen Korrektur“',4],['„Fondsmanager halten Geld bereit“',0]],
+   ex:'<b>Begründung</b>Konjunktur → Volkswirtschaft. Bearisch = pessimistische Stimmung → Psychologie. Gasexporte → Außenpolitik. Dividende → Daten der AG. Technische Korrektur → Markttechnik. Fondsmanager mit Geld in Reserve = Liquidität am Kapitalmarkt → Kapitalmarktdaten.'}]},
+ {id:'a-ue-rechte',kind:'ex',title:'Paragrafen und Rechte',teaser:'Welches Recht steht in welchem Paragrafen?',src:'Arbeitsblatt „Rechte des Aktionärs“',
+  parts:[{t:'match',q:'Ordne jedem Paragrafen des AktG das Recht zu.',
+   opts:['Dividendenrecht','Teilnahme an der HV','Stimmrecht','Auskunftsrecht','Bezugsrecht','Anteil am Liquidationserlös'],
+   items:[['§ 131 AktG',3],['§ 58 IV AktG',0],['§ 271 AktG',5],['§ 118 AktG',1],['§ 186 AktG',4],['§ 134 AktG',2]],
+   ex:'<b>Eselsbrücke</b>§ 186 kommt bei der Kapitalerhöhung immer wieder: Bezugsrecht. § 58 = Gewinnverwendung, § 271 = Abwicklung.'}]},
+ {id:'a-abc',kind:'ex',title:'Warm-up: ABC der Aktiengesellschaften',teaser:'Zu jedem Buchstaben eine börsennotierte AG.',src:'Arbeitsblatt „ABC der Aktiengesellschaften“',
+  parts:[{t:'text',q:'Finde zu möglichst vielen Buchstaben eine börsennotierte Aktiengesellschaft (10 Minuten).',
+   sol:'Beispiele: Allianz · BASF / BMW · Commerzbank · Deutsche Bank · E.ON · Fresenius · GEA Group · Henkel · Infineon · Jungheinrich · Krones · Lufthansa · Mercedes-Benz Group · Nemetschek · OHB · Porsche · Qiagen · Rheinmetall · SAP / Siemens · Talanx · United Internet · Volkswagen · Wacker Chemie · Xiaomi (Hongkong) · Yum! Brands (USA) · Zalando'}]},
+ {id:'m-arten',kind:'exam',title:'Herr Tsimikas: Aktienarten',teaser:'Acht Aktienarten, sieben Eigenschaften.',src:'Musterbuch, S. 25, 1. Aufgabe',
+  situation:'<b>Situation</b>Ihr Kunde Kostas Tsimikas interessiert sich für Aktien der Kanalreinigung AG. Da er wenig Erfahrung mit Geldanlagen in Wertpapieren hat, bittet er um einige Informationen.',
+  parts:[{t:'match',q:'Ordne jeder Eigenschaft die richtige Aktienart zu.',
+   opts:['1 Stammaktien','2 Vorzugsaktien','3 Stückaktien','4 Namensaktien','5 Nennbetragsaktien','6 Vinkulierte Namensaktien','7 Inhaberaktien','8 Belegschaftsaktien'],
+   items:[['Der Vorstand muss dem Aktionärswechsel ausdrücklich zustimmen.',5],['Aktionäre erhalten i. d. R. eine höhere Dividende als Ausgleich für ein fehlendes Stimmrecht.',1],['Die Beteiligung am gezeichneten Kapital bestimmt sich nach der Anzahl der Aktien, die ein Aktionär hält.',2],['Verbrieft alle gesetzlichen und satzungsmäßigen Rechte.',0],['Eigentum wird durch Einigung, Übergabe des indossierten Anteilsscheins und Umschreibung im Aktionärsregister übertragen.',3],['Ausgabe wird als Maßnahme zur Vermögensbildung von Arbeitnehmern steuerlich gefördert.',7],['Können formlos an einen anderen Aktionär übertragen werden.',6]],
+   ex:'<b>Lösung</b>6 · 2 · 3 · 1 · 4 · 8 · 7. Nennbetragsaktien (5) bleiben übrig.'}]},
+ {id:'m-register',kind:'exam',title:'Wo steht das Aktienregister?',teaser:'Herr Tsimikas kauft 500 Namensaktien.',src:'Musterbuch, S. 25, 2. und 3. Aufgabe',
+  situation:'<b>Fortlaufende Situation</b>Herr Tsimikas entscheidet sich zum Kauf von 500 Aktien der Kanalreinigung AG. Da bei dieser Aktie der Name des Eigentümers ins Aktienregister eingetragen wird, möchte er wissen, wo das Aktienregister geführt wird.',
+  parts:[{t:'mc',q:'Bei welcher Stelle wird das Aktienregister geführt?',opts:['Zuständiges Handelsregister','Bundesanstalt für Finanzdienstleistungsaufsicht (BaFin)','Kanalreinigung AG','Deutsche Börse AG','Clearstream Banking in Frankfurt'],a:2,
+   ex:'<b>Lösung: 3</b>Die AG führt ihr Aktienregister selbst (§ 67 AktG). So kennt sie ihre Aktionäre und kann sie z. B. direkt zur Hauptversammlung einladen.'},
+   {t:'text',q:'Die Aktie verbrieft ein Mitgliedschaftsrecht an einer AG. Beschreibe vier Rechte des Aktionärs.',
+   sol:'Vier davon reichen:<ul><li><b>Dividendenrecht</b>: Anteil am Bilanzgewinn, wenn die HV eine Ausschüttung beschließt.</li><li><b>Teilnahmerecht</b> an der Hauptversammlung.</li><li><b>Stimmrecht</b> in der HV (bei Stammaktien).</li><li><b>Auskunftsrecht</b> gegenüber dem Vorstand in der HV.</li><li><b>Bezugsrecht</b> auf junge Aktien bei einer Kapitalerhöhung.</li><li><b>Anteil am Liquidationserlös</b>, wenn die AG aufgelöst wird.</li></ul>'}]}
+]},
+
+{title:'Kapitalerhöhung',sub:'Bezugsrecht, Mittelkurs, Operation blanche',cards:[
+ {id:'k-ablauf',kind:'learn',title:'Ablauf: Kapitalerhöhung gegen Einlagen',teaser:'Vom Beschluss bis zum Geld in der Kasse – am Beispiel FreizeitPur AG.',src:'Arbeitsblatt „Kapitalerhöhung gegen Einlagen“, S. 1',
+  body:`<div class="situ"><b>Beispiel FreizeitPur AG</b>Gezeichnetes Kapital 1.000.000 € (Nennwert je Aktie 100 €, also 10.000 Aktien), Börsenkurs 180 €. Für eine neue Fabrikhalle braucht die AG zusätzliche Mittel. Der Vorstand plant eine ordentliche Kapitalerhöhung um 500.000 €, Ausgabekurs der jungen Aktien 120 €.</div>
+  <ol class="steps">
+   <li><b>Planung des Vorstands</b>: Kapitalerhöhung um 500.000 € (5.000 junge Aktien).</li>
+   <li><b>§ 182 AktG – Beschluss der Hauptversammlung</b> mit einer Mehrheit von mindestens <b>¾ des vertretenen Grundkapitals</b>.</li>
+   <li><b>Satzung ändern</b>: Das Grundkapital steht in der Satzung.</li>
+   <li><b>§ 184 AktG – Anmeldung</b> zur Eintragung ins <b>Handelsregister</b>.</li>
+   <li><b>Ausgabe der jungen Aktien</b> (meist über ein Bankenkonsortium) zum Ausgabekurs von 120 € an die Altaktionäre, die ein Bezugsrecht haben.</li>
+   <li><b>Einzahlung</b>: 5.000 × 120 € = 600.000 € fließen der AG zu.</li></ol>
+  ${tbl(['Bilanzposten','Betrag'],[['Gezeichnetes Kapital (Nennwert 5.000 × 100 €)','500.000 €'],['Kapitalrücklage (Agio 5.000 × 20 €)','100.000 €'],['<b>Mittelzufluss gesamt</b>','<b>600.000 €</b>']],[1])}
+  <div class="box merke"><b>Merke:</b> Das Agio (Aufgeld über dem Nennwert) kommt in die <b>Kapitalrücklage</b>, also ins Eigenkapital. Nicht in die Rückstellungen!</div>
+  <div class="box"><b>Abgrenzung:</b> Beim <b>genehmigten Kapital</b> ermächtigt die HV den Vorstand, das Kapital innerhalb von höchstens 5 Jahren selbst zu erhöhen. Bei der <b>Kapitalerhöhung aus Gesellschaftsmitteln</b> fließt kein Geld; Rücklagen werden in Grundkapital umgewandelt und die Aktionäre bekommen <b>Berichtigungsaktien</b> (Gratisaktien) automatisch.</div>`},
+ {id:'k-warum',kind:'learn',title:'Warum es das Bezugsrecht gibt',teaser:'Schutz vor Stimmrechtsverlust und vor Kursverlust.',src:'Arbeitsblatt „Kapitalerhöhung gegen Einlagen“, S. 2–3',
+  body:`<div class="situ"><b>Fortsetzung</b>Die Sportfix AG ist mit 26 % an der FreizeitPur AG beteiligt. Was passiert, wenn sie keine jungen Aktien bezieht?</div>
+  <p>Nennwert der Beteiligung: 26 % von 1.000.000 € = <b>260.000 €</b>.<br>Nach der Kapitalerhöhung: 260.000 € von 1.500.000 € = <b>17,33 %</b>.</p>
+  <p>Die Sportfix AG verliert ihre <b>Sperrminorität</b> (mehr als 25 %). Damit kann sie Beschlüsse mit ¾-Mehrheit, z. B. Satzungsänderungen, nicht mehr blockieren.</p>
+  <div class="box merke"><b>Merke:</b> Zur Wahrung der <b>Beteiligungsverhältnisse</b> muss den Altaktionären das Recht eingeräumt werden, eine bestimmte Anzahl <b>junger Aktien</b> zu erwerben (= <b>Bezugsrecht</b>, § 186 AktG).</div>
+  <h4>Auch das Vermögen ist betroffen</h4>
+  <p>Am 16.04. notiert die Aktie zu einem Kurs, der <b>unter</b> dem Kurs der alten Aktien, aber <b>über</b> dem Ausgabekurs der jungen Aktien liegt (= <b>Mittelkurs</b>).</p>
+  ${tbl(['','Nennwerte','Stückkurs','Kurswert aller Aktien'],[['Altes gezeichnetes Kapital','1.000.000 €','180 %','1.800.000 €'],['+ Kapitalerhöhung 50 %','500.000 €','120 %','600.000 €'],['Neues gezeichnetes Kapital','1.500.000 €','<b>160 %</b>','2.400.000 €']],[1,2,3])}
+  <p>Herr Schindler hat 2 alte Aktien: Kurs alt 180 €, neu 160 € → <b>Kursverlust 20 € pro Aktie</b>. Diesen Verlust gleicht das Bezugsrecht aus.</p>`},
+ {id:'k-formeln',kind:'learn',title:'Formeln: Bezugsverhältnis, Mittelkurs, Bezugsrecht',teaser:'Alles, was du rechnen musst – mit Beispiel 560 → 640 Mio. €.',src:'Arbeitsblatt „Beispiel zum Bezugsrecht“, S. 4',
+  body:`<h4>Bezugsverhältnis (a : n)</h4>
+  <div class="formula">BV = altes Grundkapital : Kapitalerhöhung</div>
+  <p>a = Anzahl alter Aktien, n = Anzahl junger Aktien. Ein Aktionär braucht für eine junge Aktie <b>a Bezugsrechte</b> (jede alte Aktie = 1 Bezugsrecht).</p>
+  <h4>Mittelkurs</h4>
+  <div class="formula">Mittelkurs = (a × Ka + n × Kn) / (a + n)</div>
+  <h4>Rechnerischer Wert des Bezugsrechts</h4>
+  <div class="formula">BR = (Ka − Kn) / (a/n + 1)</div>
+  <p>Ka = Kurs der alten Aktie, Kn = Ausgabekurs der jungen Aktie. Alternativ: BR = Ka − Mittelkurs.</p>
+  <h4>Mit Dividendennachteil</h4>
+  <p>Sind die jungen Aktien erst ab einem späteren Monat dividendenberechtigt, sind sie weniger wert. Der Nachteil wird zum Ausgabekurs <b>addiert</b>:</p>
+  <div class="formula">Dividendennachteil = Dividende × Monate ohne Anspruch / 12</div>
+  <div class="formula">BR = (Ka − (Kn + Dividendennachteil)) / (a/n + 1)</div>
+  <p>Beispiel: Junge Aktien ab 1. September berechtigt, Dividende 1,80 € → Januar bis August = 8 Monate ohne Anspruch → 1,80 × 8/12 = <b>1,20 €</b>. Ein Dividendenvorteil wird entsprechend abgezogen.</p>
+  <h4>Kurs ex Bezugsrecht</h4>
+  <div class="formula">Kurs ex BR = Kurs alt − erste Notiz des Bezugsrechts</div>
+  <div class="situ"><b>Beispiel</b>Kapital 560 Mio. € wird um 80 Mio. € auf 640 Mio. € erhöht. Ka = 350 €, Kn = 150 €.<br>
+  BV = 560 : 80 = <b>7 : 1</b><br>Mittelkurs = (7 × 350 + 1 × 150) / 8 = <b>325 €</b><br>BR = (350 − 150) / (7 + 1) = <b>25 €</b> (= 350 − 325)</div>`},
+ {id:'k-moegl',kind:'learn',title:'Möglichkeiten des Aktionärs',teaser:'Beziehen, verkaufen, Operation blanche, zukaufen.',src:'Arbeitsblatt „Kapitalerhöhung gegen Einlagen“, S. 3',
+  body:tbl(['Möglichkeit','Stimmrechtsanteil','Kursverlust'],[
+   ['<b>Junge Aktien gemäß Bezugsverhältnis beziehen</b>','bleibt gleich','wird durch den günstigen Kauf der jungen Aktie ausgeglichen'],
+   ['<b>Bezugsrechte an der Börse verkaufen</b>','sinkt','wird durch den Verkaufserlös ausgeglichen'],
+   ['<b>Operation blanche</b>: einen Teil der Bezugsrechte verkaufen und mit dem Erlös die restlichen ausüben','sinkt leicht','ausgeglichen, ohne eigenes Geld'],
+   ['<b>Bezugsrechte zukaufen</b>, um mehr junge Aktien zu beziehen','steigt','–']])+
+  `<div class="situ"><b>Herr Schindler, 2 Aktien der FreizeitPur AG, BV 2 : 1</b>
+  <b style="display:inline">Situation 1 – er bezieht:</b> Kursverlust 20 € × 2 = 40 €. Gewinn durch Kauf der jungen Aktie: 160 € − 120 € = 40 €. Weder Gewinn noch Verlust.<br>
+  <b style="display:inline">Situation 2 – er verkauft:</b> Er bekommt 2 × 20 € = 40 € für seine Bezugsrechte. Der Kursverlust ist ausgeglichen, sein Stimmrechtsanteil sinkt.</div>
+  <div class="box merke"><b>Hinweis:</b> Junge Aktien gibt es nur zusammen mit Bezugsrechten. Wer keine alten Aktien hat, muss Bezugsrechte an der Börse kaufen. Der Bezugsrechtshandel läuft während der Bezugsfrist (rund zwei Wochen).</div>
+  <h4>Operation blanche rechnen</h4>
+  <div class="formula">junge Aktien x = (Anzahl BR × BR-Wert) / (Kn + a/n × BR-Wert)</div>
+  <p>Ergebnis abrunden und dann prüfen, ob der Erlös aus den verkauften Bezugsrechten die jungen Aktien deckt.</p>`},
+ {id:'k-bsp',kind:'ex',title:'Beispiel zum Bezugsrecht (560 → 640 Mio.)',teaser:'BV, Mittelkurs, Bezugsrecht, Kurs ex BR.',src:'Arbeitsblatt „Beispiel zum Bezugsrecht“, S. 4',
+  situation:'<b>Ausgangslage</b>Erhöhung des gezeichneten Kapitals von 560 Mio. € um 80 Mio. € auf 640 Mio. €. Kurs der alten Aktien (Ka) 350,00 €, Ausgabekurs der jungen Aktien (Kn) 150,00 €.',
+  parts:[
+   {t:'ratio',q:'a) Bezugsverhältnis',a:[7,1],ex:'<b>Rechnung</b>560 : 80 = 7 : 1'},
+   {t:'num',q:'b) Rechnerischer Mittelkurs nach der Emission (€)',a:325,tol:.01,ex:'<b>Rechnung</b>(7 × 350 + 1 × 150) / 8 = 2.600 / 8 = 325,00 €'},
+   {t:'num',q:'c) Rechnerischer Wert des Bezugsrechts (€)',a:25,tol:.01,ex:'<b>Rechnung</b>(350 − 150) / (7/1 + 1) = 200 / 8 = 25,00 € (oder 350 − 325)'},
+   {t:'num',q:'d) Erste Notiz des Bezugsrechts = rechnerischer Wert. Kurs ex Bezugsrecht (€)?',a:325,tol:.01,ex:'<b>Rechnung</b>350 − 25 = 325,00 € (entspricht dem Mittelkurs)'},
+   {t:'num',q:'e) Erste Notiz des Bezugsrechts = 30,00 €. Kurs ex Bezugsrecht (€)?',a:320,tol:.01,ex:'<b>Rechnung</b>350 − 30 = 320,00 €'},
+   {t:'num',q:'f) Wie viele Bezugsrechte braucht ein neuer Aktionär für 4 junge Aktien?',a:28,tol:0,ex:'<b>Rechnung</b>4 × 7 = 28 Bezugsrechte'},
+   {t:'num',q:'g) A besitzt 50 Aktien und schöpft seine Bezugsrechte aus. Wie viele junge Aktien kann er beziehen?',a:7,tol:0,ex:'<b>Rechnung</b>50 : 7 = 7 Rest 1 → 7 junge Aktien, dafür 49 Bezugsrechte. 1 Bezugsrecht bleibt übrig und kann verkauft werden.'},
+   {t:'num',q:'h) A will 8 junge Aktien. Wie viele Bezugsrechte muss er zukaufen?',a:6,tol:0,ex:'<b>Rechnung</b>8 × 7 = 56 benötigt − 50 vorhanden = 6 Bezugsrechte zukaufen'}]},
+ {id:'k-u1',kind:'ex',title:'Übung 1: Bezugsrecht ohne Dividende',teaser:'27,0 → 29,7 Mio. €, Kurs 390 €, Ausgabe 100 €.',src:'Arbeitsblatt „Übung Kapitalerhöhung“, Aufgabe 1',
+  situation:'<b>Aufgabe 1</b>Eine AG erhöht ihr Grundkapital von 27,0 Mio. € auf 29,7 Mio. €. Der Kurs der alten Aktie ist 390,00 €. Die jungen Aktien werden zu 100,00 € angeboten.',
+  parts:[{t:'ratio',q:'Bezugsverhältnis',a:[10,1],ex:'<b>Rechnung</b>Erhöhung = 2,7 Mio. € → 27 : 2,7 = 10 : 1'},
+   {t:'num',q:'Rechnerischer Wert des Bezugsrechts (€)',a:26.36,tol:.01,ex:'<b>Rechnung</b>(390 − 100) / (10 + 1) = 290 / 11 = 26,36 €'}]},
+ {id:'k-u2',kind:'ex',title:'Übung 2: mit Dividendennachteil',teaser:'Junge Aktien ab 1. September dividendenberechtigt.',src:'Arbeitsblatt „Übung Kapitalerhöhung“, Aufgabe 2',
+  situation:'<b>Aufgabe 2</b>Das Aktienkapital einer AG wird um 4 Mio. € auf insgesamt 20 Mio. € erhöht. Ausgabekurs der jungen Aktie 17,00 €, Kurs der alten Aktie 24,00 €. Die jungen Aktien sind ab 1. September dividendenberechtigt. Geschäftsjahr = Kalenderjahr. Erwartete Dividende 1,80 €.',
+  parts:[{t:'ratio',q:'Bezugsverhältnis',a:[4,1],ex:'<b>Rechnung</b>altes Kapital 20 − 4 = 16 Mio. € → 16 : 4 = 4 : 1'},
+   {t:'num',q:'Dividendennachteil der jungen Aktie (€)',a:1.2,tol:.01,ex:'<b>Rechnung</b>Januar bis August = 8 Monate ohne Anspruch → 1,80 × 8/12 = 1,20 €'},
+   {t:'num',q:'Rechnerischer Wert des Bezugsrechts (€)',a:1.16,tol:.01,ex:'<b>Rechnung</b>(24 − (17 + 1,20)) / (4 + 1) = 5,80 / 5 = 1,16 €'}]},
+ {id:'k-u3',kind:'ex',title:'Übung 3: zur Hälfte dividendenberechtigt',teaser:'+50 Mio. auf 300 Mio. €, Kurs 170 €, Ausgabe 130 €.',src:'Arbeitsblatt „Übung Kapitalerhöhung“, Aufgabe 3',
+  situation:'<b>Aufgabe 3</b>Eine AG erhöht ihr Grundkapital um 50 Mio. € auf 300 Mio. €. Die jungen Aktien werden zu 130,00 € ausgegeben und sind zur Hälfte dividendenberechtigt. Erwartete Dividende 10,00 €. Kurs der alten Aktie 170,00 €.',
+  parts:[{t:'ratio',q:'Bezugsverhältnis',a:[5,1],ex:'<b>Rechnung</b>250 : 50 = 5 : 1'},
+   {t:'num',q:'Rechnerischer Wert des Bezugsrechts (€)',a:5.83,tol:.01,ex:'<b>Rechnung</b>Dividendennachteil = 10 × ½ = 5,00 €<br>(170 − (130 + 5)) / (5 + 1) = 35 / 6 = 5,83 €'}]},
+ {id:'k-u4',kind:'ex',title:'Übung 4: Bezugsverhältnis rückwärts',teaser:'Bezugsrecht bekannt – Bezugsverhältnis gesucht.',src:'Arbeitsblatt „Übung Kapitalerhöhung“, Aufgabe 4',
+  situation:'<b>Aufgabe 4</b>Eine AG erhöht ihr Grundkapital um 10 Mio. €. Kurs der alten Aktie 400,00 €, Kurs der jungen Aktie 250,00 €, rechnerischer Wert des Bezugsrechts 15,00 €.',
+  parts:[{t:'ratio',q:'Wie lautet das Bezugsverhältnis?',a:[9,1],ex:'<b>Rechnung</b>15 = (400 − 250) / (a/n + 1) → a/n + 1 = 150 / 15 = 10 → a/n = 9 → <b>9 : 1</b>'}]},
+ {id:'k-u5',kind:'ex',title:'Übung 5: Homepage AG – aus der Bilanz',teaser:'Grundkapital 50 → 60, Kapitalrücklage 20 → 25 Mio. €.',src:'Arbeitsblatt „Übung Kapitalerhöhung“, Aufgabe 5',
+  situation:'<b>Aufgabe 5</b>Die Homepage AG hat vor der Kapitalerhöhung ein Grundkapital von 50 Mio. € und Kapitalrücklagen von 20 Mio. €. Nachher: Grundkapital 60 Mio. €, Kapitalrücklagen 25 Mio. €. Nennwert je Aktie 1,00 €.',
+  parts:[{t:'ratio',q:'a) In welchem Verhältnis erfolgt die Kapitalerhöhung?',a:[5,1],ex:'<b>Rechnung</b>Erhöhung 10 Mio. € → 50 : 10 = 5 : 1'},
+   {t:'num',q:'b) Zu welchem Preis wurde die junge Aktie ausgegeben (€)?',a:1.5,tol:.001,ex:'<b>Rechnung</b>10 Mio. junge Aktien. Die Kapitalrücklage steigt um 5 Mio. € = Agio → 0,50 € je Aktie. Ausgabepreis = 1,00 € Nennwert + 0,50 € Agio = 1,50 €'},
+   {t:'num',q:'c) Wie viele junge Aktien bekommt ein Aktionär mit 35 alten Aktien?',a:7,tol:0,ex:'<b>Rechnung</b>35 : 5 = 7 junge Aktien'},
+   {t:'num',q:'c) Wie viel muss er dafür zahlen (€)?',a:10.5,tol:.001,ex:'<b>Rechnung</b>7 × 1,50 € = 10,50 €'},
+   {t:'mc',q:'d) Wie heißt diese Kapitalerhöhung?',opts:['Kapitalerhöhung aus Gesellschaftsmitteln','Kapitalerhöhung gegen Einlagen (ordentliche Kapitalerhöhung)','Bedingte Kapitalerhöhung'],a:1,ex:'<b>Lösung</b>Die Aktionäre zahlen Geld ein (Nennwert + Agio), also eine Kapitalerhöhung gegen Einlagen.'}]},
+ {id:'k-u6',kind:'ex',title:'Übung II: Humbold Maschinenbau AG',teaser:'Genehmigtes Kapital, Dividendennachteil, Operation blanche.',src:'Arbeitsblatt „Übung II Kapitalerhöhung“',
+  situation:'<b>Aufgabe 1</b>Der Vorstand der Humbold Maschinenbau AG erhöht mit Zustimmung des Aufsichtsrats (genehmigtes Kapital) das Grundkapital um 30 Mio. € auf 210 Mio. €. Emissionspreis 45,00 € je junge Stückaktie. Die jungen Aktien sind ab Oktober gewinnanteilberechtigt, Geschäftsjahr = Kalenderjahr, erwartete Bruttodividende 0,90 €. Aktienkurs am 16. Juli: 55,00 €. Bezug nur im Bezugsverhältnis oder einem Vielfachen davon.',
+  parts:[{t:'ratio',q:'a) Bezugsverhältnis',a:[6,1],ex:'<b>Rechnung</b>altes Kapital 210 − 30 = 180 Mio. € → 180 : 30 = 6 : 1'},
+   {t:'num',q:'b) Rechnerischer Wert des Bezugsrechts am 16. Juli (€)',a:1.33,tol:.01,ex:'<b>Rechnung</b>Dividendennachteil: Januar bis September = 9 Monate → 0,90 × 9/12 = 0,675 €<br>(55 − (45 + 0,675)) / (6 + 1) = 9,325 / 7 = 1,33 €'},
+   {t:'num',q:'ca) Werner Habig hat 800 Aktien und macht eine Operation blanche. Wie viele junge Aktien kann er beziehen?',a:20,tol:0,ex:'<b>Rechnung</b>x = 800 × 1,33 / (45 + 6 × 1,33) = 1.064 / 52,98 = 20,08 → <b>20 junge Aktien</b><br>Probe: 20 × 6 = 120 Bezugsrechte ausüben, 680 verkaufen: 680 × 1,33 = 904,40 € ≥ 20 × 45 = 900,00 €. Bei 21 Aktien reicht es nicht (896,42 € &lt; 945 €).'},
+   {t:'num',q:'cb) Wie viele Bezugsrechte verkauft er?',a:680,tol:0,ex:'<b>Rechnung</b>800 − 20 × 6 = 680 Bezugsrechte'}]},
+ {id:'m-tailsun',kind:'exam',title:'Frau Güngör: Kapitalerhöhung der Tailsun AG',teaser:'450 → 540 Mio. €, Ausgabe 31 €, Kurs 37 €, Dividende ab 1. Mai.',src:'Musterbuch, S. 29, 8. Aufgabe',
+  situation:'<b>Situation</b>Frau Neclar Güngör, Kundin der Kosmikbank AG, hat 10.800 Aktien der Tailsun AG im Depot. Die Tailsun AG erhöht ihr Grundkapital von 450 Mio. € auf 540 Mio. € durch Ausgabe von Stückaktien mit einem Nennwert von 1 €. Ausgabepreis 31,00 €. Die alte Aktie notiert bei 37,00 €. Die neuen Aktien sind ab 1. Mai dividendenberechtigt. Erwartete Dividende 1,56 €.',
+  parts:[{t:'mc',q:'8.1 Welche Aussage ist richtig?',opts:['Der Kurs der alten Aktien wird um den Wert des Bezugsrechts steigen.','Frau Güngör hat ein gesetzliches Bezugsrecht. Sie kann einen Vermögensausgleich erzielen, falls sie das Bezugsangebot nicht annimmt.','Frau Güngör hat kein Wahlrecht, da ihr die neuen Berichtigungsaktien automatisch zugeteilt werden.','Übt Frau Güngör ihr Bezugsrecht aus, kann sie die neuen Aktien nur mit Zustimmung der Tailsun AG veräußern.','Das Agio fließt in die Rückstellungen der Tailsun AG. Dies erhöht die Bonität der Tailsun AG.'],a:1,
+    ex:'<b>Lösung: 2</b>Bezugsrecht nach § 186 AktG; verkauft sie die Bezugsrechte, gleicht der Erlös den Kursverlust aus.<br>1 falsch: Der Kurs <i>fällt</i> um den Wert des Bezugsrechts. 3 falsch: Berichtigungsaktien gibt es nur bei der Kapitalerhöhung aus Gesellschaftsmitteln. 4 falsch: Zustimmung nur bei vinkulierten Namensaktien. 5 falsch: Das Agio kommt in die Kapitalrücklage (Eigenkapital), Rückstellungen sind Fremdkapital.'},
+   {t:'num',q:'8.2 Dividendennachteil der jungen Aktie (€)',a:.52,tol:.005,ex:'<b>Rechnung</b>Januar bis April = 4 Monate ohne Anspruch → 1,56 × 4/12 = <b>0,52 € Nachteil</b>'},
+   {t:'ratio',q:'8.3 Bezugsverhältnis',a:[5,1],ex:'<b>Rechnung</b>Erhöhung 90 Mio. € → 450 : 90 = 5 : 1'},
+   {t:'num',q:'8.4 Rechnerisches Bezugsrecht (€, 2 Stellen)',a:.91,tol:.005,ex:'<b>Rechnung</b>(37,00 − (31,00 + 0,52)) / (5 + 1) = 5,48 / 6 = <b>0,91 €</b>'},
+   {t:'num',q:'8.5 Wie viele junge Aktien kann Frau Güngör mit ihrem Bestand beziehen?',a:2160,tol:0,ex:'<b>Rechnung</b>10.800 : 5 = 2.160 junge Aktien (Kosten 2.160 × 31 € = 66.960 €)'},
+   {t:'text',q:'8.6 Beschreibe die Operation blanche.',sol:'Der Aktionär verkauft so viele Bezugsrechte, dass er mit dem Verkaufserlös die restlichen Bezugsrechte ausüben und junge Aktien kaufen kann, <b>ohne eigenes Geld</b> einzusetzen. Sein Stimmrechtsanteil sinkt etwas, der Kursverlust ist ausgeglichen.<br><br><i>Mit Zahlen für Frau Güngör:</i> x = 10.800 × 0,91 / (31 + 5 × 0,91) = 9.828 / 35,55 ≈ 276 junge Aktien. Dafür 1.380 Bezugsrechte ausüben, 9.420 verkaufen: 9.420 × 0,91 = 8.572,20 € ≥ 276 × 31 € = 8.556,00 € (ohne Gebühren).'}]}
+]},
+
+{title:'Anleihen',sub:'Charakter, Emittenten, Ausstattung',cards:[
+ {id:'n-was',kind:'learn',title:'Anleihe = Gläubigerpapier',teaser:'Der Käufer leiht dem Emittenten Geld und bekommt Zinsen.',src:'Arbeitsblatt „Anleihen (Informationen)“',
+  body:`<p>Anleihen heißen auch <b>Inhaberschuldverschreibungen, Renten, Bonds</b> oder <b>Obligationen</b>. Es sind <b>verzinsliche Wertpapiere</b>.</p>
+  <ul><li>Der <b>Emittent</b> (Herausgeber, Verkäufer) ist <b>Schuldner</b>: Er verspricht Zinszahlung und Rückzahlung am Ende der Laufzeit. Rechtlicher Charakter: <b>Schuldverschreibung</b>.</li>
+  <li>Der Käufer ist <b>Gläubiger</b>. Seine Rechte: <b>Zinsanspruch</b> und <b>Rückzahlungsanspruch</b>.</li>
+  <li>Die <b>Anleihebedingungen</b> (Emissionsbedingungen) legen Laufzeit, Verzinsung, Rückzahlung usw. fest.</li></ul>
+  <h4>Verbriefung und Verwahrung</h4>
+  <p>Regelfall: <b>eine Sammelurkunde</b>, hinterlegt bei der <b>Clearstream Banking AG</b> in <b>Girosammelverwahrung</b>. Der Anleger bekommt keine Urkunde, sondern eine Depotgutschrift über seinen Miteigentumsanteil nach Bruchteilen. Selten gibt es <b>effektive Stücke</b> (Einzelurkunden), z. B. bei Fußballvereinen zum Aufhängen.</p>
+  <h4>Ablauf am Beispiel Max</h4>
+  <p>Max kauft eine VW-Anleihe über seine Bank. Am Ende der Laufzeit zahlt VW ihm den Nennwert zurück. Braucht er das Geld früher, verkauft er die Anleihe über die <b>Börse</b>.</p>`},
+ {id:'n-emit',kind:'learn',title:'Emittenten: Staat, Unternehmen, Banken',teaser:'Bundeswertpapiere, Unternehmensanleihen, Pfandbriefe.',src:'Kugellager: Infotext 1 „Emittenten von Anleihen“',
+  body:`<h4>Staat</h4>${tbl(['Merkmal','Bundesschatzanweisung','Bundesobligation','Bundesanleihe'],[['Laufzeit','2 Jahre','5 Jahre','10 oder 30 Jahre'],['Stückelung','0,01 €','0,01 €','0,01 €'],['Zinszahlung','jährlich nachträglich','jährlich nachträglich','jährlich nachträglich'],['Rückzahlung','zum Nennwert','zum Nennwert','zum Nennwert'],['Zweck','kurzfristige Finanzierung','mittelfristige Liquidität des Bundes','langfristige Finanzierung des Bundeshaushalts']])}
+  <p>Je größer die Finanzkraft eines Staates, desto <b>niedriger</b> der Zins. Bundeswertpapiere werden an der Börse gehandelt und können laut Musterbuch bei der <b>Deutschen Finanzagentur</b> entgeltfrei verwahrt werden.</p>
+  <h4>Unternehmen</h4><p>Für große Investitionen (Forschung, Digitalisierung) reicht der Kredit der Hausbank oft nicht. Unternehmen nehmen dann Fremdkapital über Anleihen auf. Laufzeit meist 5–10 Jahre. Je höher die Gefahr der Zahlungsunfähigkeit, desto <b>höher</b> der Zins.</p>
+  <h4>Banken</h4><p>Bankschuldverschreibungen finanzieren das Kreditgeschäft und die Liquidität der Bank, Laufzeit meist 5–10 Jahre. Die bekanntesten sind <b>Pfandbriefe</b>:</p>
+  <ul><li><b>Hypothekenpfandbriefe</b>: gedeckt durch Hypotheken oder Grundschulden auf Grundstücken.</li><li><b>Öffentliche Pfandbriefe</b>: gedeckt durch Darlehen an Kommunen, Länder oder Staaten.</li></ul>
+  <div class="box merke"><b>Pfandbrief in einem Satz:</b> Bankanleihe nach dem Pfandbriefgesetz, die durch Grundpfandrechte oder Forderungen an die öffentliche Hand gedeckt ist. Bei einer Pleite der Bank werden Pfandbriefgläubiger vorrangig aus dieser Deckungsmasse bedient. Darum sehr sicher.</div>`},
+ {id:'n-aus',kind:'learn',title:'Verzinsung, Ausgabekurs, Laufzeit',teaser:'Festzins, Floater, Zero Bond · pari, Agio, Disagio.',src:'Arbeitsblatt „Anleihen (Informationen)“',
+  body:`<p>Anleihen bringen zwei Arten von Ertrag: <b>Zinsen</b> und <b>Kursgewinne</b>.</p>
+  ${tbl(['Art','Verzinsung','Besonderheit'],[['Festzinsanleihe','fester Nominalzins über die ganze Laufzeit, in Deutschland meist jährlich nachträglich (USA halbjährlich)','Zinsanspruch in Zinsscheinen (Kupons) verbrieft'],['Floating Rate Note (Floater)','variabel: Referenzzins (z. B. 3-Monats-EURIBOR) + Aufschlag (Spread), wird jede Periode neu festgelegt','ähnlich wie Termingeld; Kurs bleibt nahe 100 % → kaum Kursrisiko'],['Zero Bond (Nullkupon)','keine laufenden Zinsen','Ertrag = Differenz zwischen niedrigem Kaufkurs und höherem Rückzahlungskurs']])}
+  <p><b>EURIBOR</b> = Zinssatz, zu dem sich Banken im Euroraum kurzfristig Geld leihen (1 Woche bis 12 Monate).</p>
+  <h4>Ausgabekurs</h4>
+  <ul><li><b>zu pari</b> = 100 % des Nennwerts</li><li><b>über pari</b> = mehr als 100 % → Aufschlag = <b>Agio</b></li><li><b>unter pari</b> = weniger als 100 % → Abschlag = <b>Disagio</b></li></ul>
+  <p>Beispiel: Siemens-Anleihe zu 99 % → Max zahlt für 1.000 € Nennwert 990 € und bekommt am Ende 1.000 € zurück.</p>
+  <h4>Laufzeit und Währung</h4>
+  <p>kurzfristig bis 4 Jahre · mittelfristig 4–8 Jahre · langfristig über 8 Jahre.<br>€-Anleihen oder Fremdwährungsanleihen (mit Währungsrisiko).</p>`},
+ {id:'n-vw',kind:'ex',title:'Max und die VW-Anleihe',teaser:'Ein Emissionsangebot lesen und erklären.',src:'Arbeitsblatt „Anleihen (Informationen)“, Arbeitsauftrag 2',
+  situation:'<b>VOLKSWAGEN AG · 4 % Inhaberschuldverschreibung · 600.000.000 € · ISIN DE0001345759</b>Emissionskurs 101 %, Zinszahlung jährlich zum 15.02., Stückelung 100 € und 1.000 €, Rückzahlung zum Nennwert am 15. Februar 2030. Zeichnung vom 01.02. bis 15.02.2023 bei der Sparbank AG, danach Börseneinführung in Düsseldorf und Frankfurt.',
+  parts:[{t:'text',q:'Beschreibe Max das Angebot. Geh mindestens auf Emittent, Laufzeit, Verzinsung und Ausgabekurs ein.',
+   sol:'<ul><li><b>Emittent</b>: Volkswagen AG, also eine Unternehmensanleihe. Max wird Gläubiger von VW.</li><li><b>Laufzeit</b>: Februar 2023 bis 15.02.2030, also 7 Jahre (mittelfristig). Rückzahlung zu 100 %.</li><li><b>Verzinsung</b>: fest 4 % vom Nennwert, jährlich nachträglich am 15.02.</li><li><b>Ausgabekurs</b>: 101 %, also über pari mit 1 % Agio. Max zahlt mehr als er zurückbekommt; das mindert seine Rendite leicht.</li><li>Kleinste Stückelung 100 €, danach an der Börse handelbar.</li></ul>'},
+   {t:'num',q:'Was zahlt Max für 1.000 € Nennwert bei Emission (ohne Gebühren, €)?',a:1010,tol:.01,ex:'<b>Rechnung</b>1.000 € × 101 % = 1.010,00 €'},
+   {t:'mc',q:'Welcher Vorteil gegenüber dem Sparbuch trifft zu?',opts:['Die Anleihe hat keinerlei Kursrisiko.','Max bekommt einen festen, höheren Zins für 7 Jahre und kann trotzdem über die Börse vorzeitig verkaufen.','VW zahlt das Geld jederzeit auf Wunsch zum Nennwert zurück.'],a:1,ex:'<b>Lösung</b>Höherer fester Zins und Handelbarkeit an der Börse. Vor Fälligkeit verkauft Max allerdings zum aktuellen Kurs, der auch unter 100 % liegen kann.'}]},
+ {id:'n-ue1',kind:'ex',title:'Rechtliche Stellung des Anleihekäufers',teaser:'Übung Anleihen, Aufgabe 1.',src:'Arbeitsblatt „Übung Anleihen“, Aufgabe 1',
+  parts:[{t:'mc',q:'a) Welche rechtliche Position hat der Käufer einer Anleihe?',opts:['Eigentümer (Teilhaber) des Emittenten','Gläubiger des Emittenten','Schuldner des Emittenten','Bürge des Emittenten'],a:1,ex:'<b>Lösung</b>Der Käufer ist Gläubiger, der Emittent ist Schuldner (Schuldverschreibung).'},
+   {t:'text',q:'b) Nenne zwei Rechte des Anlegers bei einer Anleihe.',sol:'<ul><li>Anspruch auf <b>Zinszahlung</b> laut Anleihebedingungen</li><li>Anspruch auf <b>Rückzahlung</b> am Ende der Laufzeit (meist zum Nennwert)</li></ul>'}]},
+ {id:'n-arten',kind:'ex',title:'Floater, Zero Bond oder Festzins?',teaser:'Merkmale der richtigen Anleiheart zuordnen.',src:'Zum Arbeitsblatt „Anleihen (Informationen)“',
+  parts:[{t:'match',q:'Welche Anleiheart passt?',opts:['Festzinsanleihe','Floating Rate Note','Zero Bond'],
+   items:[['Der Zins orientiert sich am 3-Monats-EURIBOR.',1],['Der Anleger erhält nur eine Zahlung: bei Verkauf oder Fälligkeit.',2],['Zinsscheine (Kupons) verbriefen einen gleichbleibenden Zins.',0],['Der Kurs schwankt kaum, weil der Zins regelmäßig angepasst wird.',1],['Der Ertrag ergibt sich aus der Differenz zwischen Kaufkurs und Rückzahlungskurs.',2],['Steigt der Marktzins, fällt der Kurs deutlich, weil der Zins für die ganze Laufzeit festgeschrieben ist.',0]],
+   ex:'<b>Tipp</b>Beim Zero Bond ist das Zinsänderungsrisiko sogar am größten, weil alle Erträge erst am Ende kommen.'}]},
+ {id:'m-pfand',kind:'exam',title:'Frau Berg: Hypothekenpfandbrief',teaser:'Floater-Pfandbrief der Alpenbank AG.',src:'Musterbuch, S. 13, 5. und 6. Aufgabe',
+  situation:'<b>Situation</b>Jeanne Berg interessiert sich für folgenden Hypothekenpfandbrief:'+tbl(['Merkmal','Wert'],[['Emittent','Alpenbank AG'],['Zinssatz','3-Monats-Euribor am 5. des Monats der Zinszahlung + 0,5 Prozentpunkte'],['Zinszahlung','vierteljährlich 10. März/Juni/September/Dezember'],['Fälligkeit','31. Dezember 2033'],['Einlösung','zu 100 %'],['Aktueller Börsenkurs','99,5 %']]),
+  parts:[{t:'mc',q:'5. Welche Auskunft dürfen Sie Frau Berg geben?',opts:['Gegen Laufzeitende steigt das Kursrisiko aufgrund der Anpassung des Zinssatzes an den 3-Monats-Euribor.','Die Alpenbank AG ist verpflichtet, die Anleihe börsentäglich anzukaufen.','Aufgrund der unterjährigen Zinszahlungen kann Frau Berg bei Wiederanlage der Zinserträge einen Zinseszinseffekt erzielen.','Wenn Sie diese Anleihe kaufen, übernimmt die Alpenbank AG die Besteuerung der Zinserträge und sie sind für Frau Berg steuerfrei.','Diese Anleihe weist ein geringes Emittentenrisiko auf, da sie nach dem Pfandbriefgesetz grundpfandrechtlich besichert ist.'],a:4,
+    ex:'<b>Lösung: 5</b>Hypothekenpfandbriefe sind durch Grundpfandrechte gedeckt; das Ausfallrisiko ist deshalb gering.<br>1 falsch: Beim Floater wird der Zins laufend angepasst, das Kursrisiko ist gering und steigt nicht zum Laufzeitende. 2 falsch: Es gibt keine Rückkaufpflicht, verkauft wird über die Börse. 4 falsch: Zinsen unterliegen der Abgeltungsteuer. 3 klingt plausibel, ob ein Zinseszins entsteht, hängt aber davon ab, ob und wie Frau Berg die Zinsen selbst wieder anlegt. <i>Im Zweifel mit dem Lösungsteil des Musterbuchs abgleichen.</i>'},
+   {t:'text',q:'6. Beschreibe Frau Berg die Besonderheit von Pfandbriefen.',sol:'<ul><li>Pfandbriefe sind <b>gedeckte Schuldverschreibungen</b> von Banken nach dem <b>Pfandbriefgesetz</b>.</li><li>Deckung: <b>Hypothekenpfandbriefe</b> durch Grundpfandrechte (Hypotheken, Grundschulden), <b>Öffentliche Pfandbriefe</b> durch Forderungen gegen Bund, Länder, Kommunen.</li><li>Die Deckungswerte stehen in einem Deckungsregister; ein Treuhänder überwacht sie, die BaFin beaufsichtigt.</li><li>Bei Insolvenz der Bank werden die Pfandbriefgläubiger <b>vorrangig</b> aus der Deckungsmasse befriedigt.</li><li>Folge: sehr hohe Sicherheit, meist sehr gutes Rating, etwas mehr Zins als Bundesanleihen.</li></ul>'}]},
+ {id:'m-bund',kind:'exam',title:'Bundeswertpapiere: Frau Klein und Frau Levy',teaser:'Zwei Kundinnen, zwei Auswahlaufgaben.',src:'Musterbuch, S. 13, 7. und 8. Aufgabe',
+  situation:'<b>Situation 7</b>Claudia Klein hat 20.000 € zur Verfügung. Ihr Vater empfiehlt Bundeswertpapiere.<br><br><b>Situation 8</b>Maya Levy möchte 40.000 € in Bundeswertpapieren anlegen. Die Anlage soll nicht kurzfristig, aber jederzeit verfügbar sein.',
+  parts:[{t:'mc',q:'7. Welche Aussage ist richtig?',opts:['Eine Anlage in Bundeswertpapieren ist liquide, da alle Bundeswertpapiere jederzeit über die Börse veräußert werden können.','Bundeswertpapiere können bei der Deutschen Finanzagentur entgeltfrei verwahrt werden.','Da die Bundesrepublik Emittentin ist, besteht bei keinem Bundeswertpapier ein Kursrisiko.','Der Mindestanlagebetrag bei Bundesanleihen beträgt 10.000,00 €.','Bei Bundeswertpapieren besteht kein Wiederanlagerisiko der Zinserträge, da diese jährlich gezahlt werden.'],a:1,
+    ex:'<b>Lösung: 2</b><br>1 falsch: „alle“ stimmt nicht, es gab auch nicht börsennotierte Bundeswertpapiere. 3 falsch: Bei Verkauf vor Fälligkeit besteht ein Zinsänderungs- und damit Kursrisiko. 4 falsch: Stückelung 0,01 €. 5 falsch: Gerade weil Zinsen jährlich ausgezahlt werden, ist unklar, zu welchem Zins man sie wieder anlegen kann.'},
+   {t:'mc',q:'8. Welche Aussage ist richtig?',opts:['Bundesanleihen eignen sich nicht, da sie eine feste Laufzeit von in der Regel 10 Jahren haben und deshalb keine liquide Anlage sind.','Bundesanleihen eignen sich für sie nicht, da sie eher für kurzfristig orientierte Geldanlage infrage kommen.','Bundesanleihen eignen sich für die Anlage, da sie börsentäglich an der Börse erworben und verkauft werden können.','Bundesobligationen können nur von natürlichen Personen erworben werden.','Bundesobligationen eignen sich, da sie eine Laufzeit von 5 Jahren haben und monatlich 10.000,00 € an den Emittenten zu 100 % verkauft werden können.'],a:2,
+    ex:'<b>Lösung: 3</b>Lange Laufzeit, aber über die Börse jederzeit verkaufbar → passt zu „nicht kurzfristig, aber jederzeit verfügbar“.<br>1 falsch: Börsenhandel macht sie liquide. 2 falsch: 10 bzw. 30 Jahre sind langfristig. 4 falsch: Jeder darf sie kaufen. 5 falsch: Es gibt keine Rückgabe an den Emittenten.'}]}
+]},
+
+{title:'Risiken & Magisches Dreieck',sub:'Bonität, Zinsänderung, Währung',cards:[
+ {id:'r-risk',kind:'learn',title:'Risiken bei Anleihen',teaser:'Bonitätsrisiko, Zinsänderungsrisiko, Währungsrisiko.',src:'Kugellager: Infotext 2 „Risiken bei Anleihen“',
+  body:`<h4>Bonitätsrisiko (Emittenten-, Ausfallrisiko)</h4>
+  <p>Gefahr, dass der Schuldner vorübergehend oder dauerhaft nicht zahlen kann. <b>Ratingagenturen</b> (S&amp;P, Moody's, Fitch) bewerten die Bonität großer Emittenten laufend.</p>
+  ${tbl(['S&amp;P / Fitch','Moody\'s','Bedeutung'],[['AAA','Aaa','beste Bonität'],['AA','Aa','sehr gut'],['A','A','gut'],['BBB','Baa','befriedigend, letzte Stufe „Investment Grade“'],['BB','Ba','spekulativ'],['B','B','hoch spekulativ']])}
+  <svg viewBox="0 0 360 150" role="img" aria-label="Je schlechter das Rating, desto höher die Rendite" style="width:100%;max-width:420px;display:block;margin:8px 0">
+   <line x1="40" y1="120" x2="345" y2="120" stroke="#5b6478"/><line x1="40" y1="120" x2="40" y2="12" stroke="#5b6478"/>
+   <polyline points="60,108 115,100 170,88 225,70 280,46 330,20" fill="none" stroke="#1b6fd1" stroke-width="3"/>
+   <g fill="#1d2433" font-size="11" text-anchor="middle"><text x="60" y="136">AAA</text><text x="115" y="136">AA</text><text x="170" y="136">A</text><text x="225" y="136">BBB</text><text x="280" y="136">BB</text><text x="330" y="136">B</text></g>
+   <text x="12" y="70" font-size="11" fill="#1d2433" transform="rotate(-90 12 70)" text-anchor="middle">Rendite</text></svg>
+  <p>Schlechteres Rating → Anleger verlangen einen Risikoaufschlag → <b>höhere Rendite</b>.</p>
+  <h4>Zinsänderungsrisiko</h4>
+  <p>Steigt das Marktzinsniveau, ist eine alte Festzinsanleihe mit ihrem niedrigeren Zins weniger attraktiv. Wer vor Fälligkeit verkauft, muss mit Kursverlusten rechnen.</p>
+  <div class="box merke"><b>Merke:</b> Marktzins steigt → Kurs fällt. Marktzins fällt → Kurs steigt. Der Kurs bewegt sich gegenläufig zum Marktzins. Wer bis zur Fälligkeit hält, bekommt trotzdem 100 %.</div>
+  <h4>Währungsrisiko</h4>
+  <p>Bei Fremdwährungsanleihen hängen Kurs und Rendite auch vom Wechselkurs zum Euro ab. Möglich sind „Extragewinne“ und „Extraverluste“.</p>`},
+ {id:'r-drei',kind:'learn',title:'Magisches Dreieck: Aktien vs. Anleihen',teaser:'„Wer gut essen will, kauft Aktien. Wer gut schlafen will, Anleihen.“',src:'Arbeitsblatt „Magisches Dreieck Anleihen“',
+  body:`<p><b>André Kostolany:</b> „Wer gut essen will, kauft Aktien. Wer gut schlafen will, erwirbt Anleihen.“ Kurz: Aktien bringen Ertrag, Anleihen geben Sicherheit.</p>
+  <p>Die drei Ziele <b>Liquidität, Sicherheit, Rentabilität</b> lassen sich nie alle gleichzeitig maximal erreichen. Banken empfehlen deshalb oft ein <b>gemischtes Depot</b> (Anlagemix), passend zu den Zielen des Kunden.</p>
+  ${tbl(['Ziel','Aktien','Anleihen'],[['Liquidität','meist börsentäglich handelbar → hoch','meist börsentäglich handelbar → hoch'],['Sicherheit','hohe Kursschwankungen bis zum Totalverlust → gering','Bonitäts- und Zinsänderungsrisiko, meist moderate Schwankungen; mit gutem Rating → hoch'],['Rentabilität','Kursgewinne und Dividenden → Chance auf hohe Rendite','Zinsen und moderate Kursänderungen → eher niedrig']])}`},
+ {id:'r-koenig',kind:'ex',title:'Frau König: Rating und Kurs',teaser:'Warum hat die Südbank-Anleihe trotz höherem Zins einen niedrigeren Kurs?',src:'Arbeitsblatt „Übung Anleihen“, Aufgabe 2',
+  situation:'<b>Situation</b>Antonia König (45) hat folgende Anleihen im Depot:'+tbl(['Wertpapier','Rating (S&amp;P)','Nominalzins','Kurs'],[['Bundesrepublik Deutschland 2018/2028, Zins 15.06. gzj.','AAA','0,5 %','104,50 %'],['Südbank AG 2020/2028, Zins 10.03. gzj.','A','1,75 %','102,20 %']]),
+  parts:[{t:'text',q:'a) Begründe, warum die Südbank-Anleihe trotz höherem Nominalzins einen niedrigeren Kurs hat als die Bundesanleihe.',sol:'Die Südbank hat mit A ein schlechteres Rating als der Bund (AAA). Das Ausfallrisiko ist höher, deshalb verlangen Anleger eine höhere Rendite. Bei gegebenem Nominalzins steigt die Rendite, wenn der Kurs niedriger ist. Der Bund gilt als sicherster Schuldner; Anleger akzeptieren dort eine niedrige Rendite und zahlen einen höheren Kurs.'},
+   {t:'mc',q:'b) Der Kapitalmarktzins steigt. Was passiert mit dem Kurs der Südbank-Anleihe?',opts:['Er steigt, weil der Zins der Anleihe angepasst wird.','Er fällt, weil der feste Zins von 1,75 % im Vergleich zu neuen Anleihen unattraktiver wird.','Er bleibt gleich, weil die Anleihe zu 100 % zurückgezahlt wird.'],a:1,ex:'<b>Lösung</b>Festzins-Anleihe: Marktzins steigt → Kurs fällt (und umgekehrt). Erst am Laufzeitende geht der Kurs wieder Richtung 100 %.'}]},
+ {id:'r-wengle',kind:'ex',title:'Frau Wengle: drei Anleihen im Vergleich',teaser:'Floater des Landes BW, Pfandbrief, E-Car-Anleihe.',src:'Arbeitsblatt „Übung Anleihen“, Aufgabe 3 + „Magisches Dreieck“, Aufgabe 2',
+  situation:'<b>Situation</b>Maya Wengle (40) hat bisher konservativ in Spar- und Termingeld angelegt. Ihre Beraterin empfiehlt Anleihen:'+tbl(['Wertpapier','Rating (S&amp;P)','Nominalzins','Kurs'],[['Floating Rate Note Land Baden-Württemberg 2023/2033, Zins 20.01./04./07./10.','AAA','3-Monats-EURIBOR + 0,05 %','99,80 %'],['Pfandbrief Kreditbank AG 2023/2028, Zins 12.05. gzj.','AA+','0,25 %','99,50 %'],['E-Car AG 2023/2031, Zins 15.03. gzj.','B+','2,50 %','105,00 %']]),
+  parts:[{t:'text',q:'a) Erläutere, warum E-Car-Anleihe und Pfandbrief so unterschiedliche Nominalzinsen haben.',sol:'Die E-Car AG hat mit B+ ein spekulatives Rating, das Ausfallrisiko ist hoch. Sie muss einen hohen Zins bieten, damit überhaupt jemand kauft (Risikoaufschlag). Der Pfandbrief (AA+) ist zusätzlich durch Grundpfandrechte gedeckt und sehr sicher, deshalb reicht ein niedriger Zins.'},
+   {t:'text',q:'b) Erkläre die Besonderheiten der Anleihe des Landes Baden-Württemberg.',sol:'<ul><li><b>Floater</b>: variabler Zins = 3-Monats-EURIBOR + 0,05 % Aufschlag, wird jedes Quartal neu festgelegt.</li><li>Vierteljährliche Zinszahlung (20.01., 20.04., 20.07., 20.10.).</li><li>Kaum Kursrisiko, weil der Zins sich dem Markt anpasst; Kurs nahe 100 %.</li><li>Emittent ist ein Bundesland mit AAA → sehr geringes Ausfallrisiko.</li><li>Magisches Dreieck: hohe Liquidität (Börse), hohe Sicherheit, aber magere Rentabilität wegen des kleinen Spreads. Geeignet für risikoscheue Anleger.</li></ul>'},
+   {t:'mc',q:'c) Das Marktzinsniveau soll steigen. Wie wirkt sich das auf den Kurs der E-Car-Anleihe aus?',opts:['Der Kurs steigt.','Der Kurs fällt.','Kein Einfluss, weil es eine Unternehmensanleihe ist.'],a:1,ex:'<b>Lösung</b>Festverzinslich: Marktzins steigt → Kurs fällt.'}]},
+ {id:'r-max',kind:'ex',title:'Max: Elektrobike-Aktie oder Bundesanleihe?',teaser:'Zwei Papiere im magischen Dreieck beurteilen.',src:'Arbeitsblatt „Magisches Dreieck Anleihen“, Aufgabe 1',
+  situation:'<b>Situation</b>'+tbl(['Wertpapier','Rating (Moody\'s)','Zins / Dividende','Kurs'],[['Elektrobike AG Namensaktie','Baa1','1,40 € Dividende','24,00 €'],['Anleihe Bundesrepublik Deutschland 2022/2029, Zins 15.11. gzj.','Aaa','2,1 %','99,59 %']]),
+  parts:[{t:'text',q:'Beurteile beide Papiere nach Liquidität, Sicherheit und Rentabilität.',sol:'<ul><li><b>Liquidität</b>: Beide können börsentäglich zum aktuellen Kurs verkauft werden → gewährleistet.</li><li><b>Sicherheit</b>: Bei der Aktie besteht jederzeit das Risiko von Kursverlusten. Die Bundesanleihe (Aaa) ist sicher; hält Max sie bis zum Ende, gibt es kein Verlustrisiko.</li><li><b>Rentabilität</b>: Mit der Aktie ist bei guter Kursentwicklung eine höhere Rendite möglich. Die Bundesanleihe bringt 2,1 % plus einen kleinen Kursgewinn bis 100 %.</li></ul>'}]},
+ {id:'r-quiz',kind:'ex',title:'Schnelltest: Risiken',teaser:'Drei Fragen zu Zins, Rating und Währung.',src:'Zum Infotext „Risiken bei Anleihen“',
+  parts:[{t:'mc',q:'Der Marktzins sinkt. Was passiert mit dem Kurs einer Festzinsanleihe?',opts:['Er sinkt.','Er steigt.','Er bleibt bei 100 %.'],a:1,ex:'<b>Lösung</b>Gegenläufig: Marktzins sinkt → Kurs steigt.'},
+   {t:'mc',q:'Welche Anleihe hat bei gleicher Laufzeit vermutlich die höchste Rendite?',opts:['Rating AAA','Rating A','Rating BB'],a:2,ex:'<b>Lösung</b>BB ist spekulativ → höchster Risikoaufschlag.'},
+   {t:'mc',q:'Ein Anleger kauft eine US-Dollar-Anleihe. Der Dollar verliert gegenüber dem Euro an Wert. Folge?',opts:['Extragewinn in Euro','Extraverlust in Euro','Keine Auswirkung'],a:1,ex:'<b>Lösung</b>Zinsen und Rückzahlung in Dollar sind in Euro umgerechnet weniger wert → Währungsverlust.'}]}
+]},
+
+{title:'Renditerechnung',sub:'Sechs Schritte, sechs Aufgaben',cards:[
+ {id:'e-schema',kind:'learn',title:'Rendite einer Anleihe in 6 Schritten',teaser:'Komplett durchgerechnet am Beispiel Herr K. (Spanien-Anleihe).',src:'Handbuch „Renditeberechnung von Anleihen“',
+  body:`<p>Wie sehr sich eine Anleihe gelohnt hat, sieht man nicht auf den ersten Blick: Kursbewegungen, Gebühren und die Anlagedauer spielen mit. Deshalb rechnet man eine <b>Rendite in % p.a.</b></p>
+  <div class="situ"><b>Herr K.</b>Kauf am Freitag, 25.10.2019, Staatsanleihe Spanien zu 104,5 %. Verkauf am 13.07.2021 zu 101,5 %. Nennwert 25.000 €, Zinssatz 5,5 % p.a. Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert; anteilige Depotgebühr 35,50 €.</div>
+  ${rWeg(RK)}
+  <div class="box merke"><b>Typische Fehler:</b> „Mindestens vom Nennwert“ heißt: Provision vom <i>höheren</i> Wert (Kurswert oder Nennwert). Courtage immer vom Nennwert. Beim Kauf Gebühren <b>addieren</b>, beim Verkauf <b>abziehen</b>. Rendite immer auf den <b>Kaufpreis inkl. Gebühren</b> beziehen.</div>
+  <div class="box"><b>30/360:</b> Jeder Monat hat 30 Tage, das Jahr 360. Tage = (Jahre × 360) + (Monate × 30) + Tage. Ein 31. zählt als 30.<br>Gerechnet wird hier vom Kauf- bis zum Verkaufsdatum. Falls Herr Brecht mit Valuta (Handelstag + 2 Börsentage) rechnet, ändert sich die Tageszahl leicht und die Rendite um wenige Hundertstel.</div>
+  <p>Lernvideo: <a href="https://www.youtube.com/watch?v=wXow17_bOGQ" target="_blank" rel="noopener">Renditeberechnung von Anleihen (YouTube)</a></p>`},
+ {id:'e-herrk',kind:'ex',title:'Erst mal nachrechnen: Herr K.',teaser:'Das Beispiel aus dem Handbuch selbst durchrechnen.',src:'Handbuch „Renditeberechnung“, Arbeitsauftrag',
+  situation:'<b>Ausgangslage</b>Herr K. kauft am 25.10.2019 eine Staatsanleihe von Spanien zu 104,5 % und verkauft sie am 13.07.2021 zu 101,5 %. Nennwert 25.000 €, Zinssatz 5,5 % p.a. Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert; anteilige Depotgebühr 35,50 €.',
+  parts:(()=>{const c=rcalc(RK),ex='<b>Rechenweg</b>'+rWeg(RK);return[
+   {t:'num',q:'Schritt 1: Zinsertrag pro Jahr (€)',a:c.zins,tol:.01,ex},
+   {t:'num',q:'Schritt 2: Kaufpreis inkl. Gebühren (€)',a:c.kauf,tol:.05,ex},
+   {t:'num',q:'Schritt 2: Verkaufserlös nach Gebühren (€)',a:c.verk,tol:.05,ex},
+   {t:'num',q:'Schritt 3: Gewinn/Verlust während der Laufzeit (€, Verlust mit Minus)',a:c.gv,tol:.05,ex},
+   {t:'num',q:'Schritt 4: Anlagedauer in Tagen (30/360)',a:c.tage,tol:0,ex},
+   {t:'num',q:'Schritt 6: Rendite in % p.a.',a:r2(c.ren),tol:.02,ex}]})()},
+ ...RA.map(renditeCard)
+]},
+
+{title:'Begriffe & Spiele',sub:'Schwedenrätsel und Karteikarten',cards:[
+ {id:'g-ws',kind:'game',title:'Schwedenrätsel Anleihen',teaser:'20 Begriffe im Buchstabengitter – waagerecht, senkrecht, diagonal, rückwärts.',src:'Arbeitsblatt „Schwedenrätsel“',game:'ws'},
+ {id:'g-fa',kind:'game',title:'Karteikarten: Anleihen',teaser:'Die Begriffe aus dem Schwedenrätsel und den Infotexten.',src:'Zu allen Anleihe-Arbeitsblättern',game:'flash',deck:[
+  ['Anleihe','Verzinsliches Wertpapier, mit dem sich Staat, Banken oder Unternehmen Fremdkapital beschaffen.'],
+  ['Schuldverschreibung','Rechtlicher Charakter der Anleihe: Der Emittent schuldet Zinsen und Rückzahlung.'],
+  ['Gläubigerpapier','Wertpapier, das eine Forderung verbrieft. Käufer = Gläubiger, Emittent = Schuldner. Gegenteil: Teilhaberpapier (Aktie).'],
+  ['Obligationen','Anderes Wort für Anleihen bzw. Schuldverschreibungen (auch Renten, Bonds).'],
+  ['Emittent','Herausgeber und Schuldner der Anleihe: Staat, Bank oder Unternehmen.'],
+  ['Nennwert','Nominalbetrag der Anleihe (= 100 %). Grundlage für Zinsen und Rückzahlung.'],
+  ['Laufzeit','Zeit von der Ausgabe bis zur Rückzahlung. Kurz bis 4, mittel 4–8, lang über 8 Jahre.'],
+  ['Tilgung','Rückzahlung der Anleihe durch den Emittenten, meist am Laufzeitende zum Nennwert.'],
+  ['pari','Zum Nennwert, also 100 %.'],
+  ['Agio','Aufschlag auf den Nennwert: Ausgabe über pari, z. B. 101 %.'],
+  ['Disagio','Abschlag vom Nennwert: Ausgabe unter pari, z. B. 99 %.'],
+  ['Zinsen','Ertrag auf den Nennwert: fest, variabel oder beim Zero Bond keine laufenden.'],
+  ['Kursgewinn','Zweite Ertragsquelle: Differenz zwischen höherem Verkaufs- oder Rückzahlungspreis und Kaufpreis.'],
+  ['Zero Bonds','Nullkupon-Anleihen ohne Zinszahlungen. Ertrag = Differenz zwischen niedrigem Kaufkurs und Rückzahlungskurs.'],
+  ['Floating Rate Notes','Floater: variabler Zins, z. B. 3-Monats-EURIBOR + Aufschlag, wird jede Periode neu festgelegt.'],
+  ['EURIBOR','Zinssatz, zu dem sich Banken im Euroraum kurzfristig Geld leihen (1 Woche bis 12 Monate).'],
+  ['Sammelurkunde','Eine Urkunde für die ganze Emission, hinterlegt bei der Clearstream Banking AG.'],
+  ['Girosammelverwahrung','Verwahrung bei Clearstream. Der Anleger hat Miteigentum nach Bruchteilen und eine Gutschrift im Depot.'],
+  ['Wertpapier','Urkunde, die ein Vermögensrecht verbrieft.'],
+  ['Börse','Organisierter Markt. Anleihen lassen sich dort vor Fälligkeit verkaufen.'],
+  ['Staat','Emittent von Staatsanleihen, z. B. Bundesanleihen. Hohe Finanzkraft → niedriger Zins.'],
+  ['Pfandbrief','Bankanleihe nach dem Pfandbriefgesetz, gedeckt durch Grundpfandrechte oder Forderungen an die öffentliche Hand.'],
+  ['Bonitätsrisiko','Gefahr, dass der Schuldner nicht zahlen kann. Gemessen durch das Rating.'],
+  ['Zinsänderungsrisiko','Steigt der Marktzins, fällt der Kurs einer Festzinsanleihe.'],
+  ['Währungsrisiko','Bei Fremdwährungsanleihen schwankt der Wert in Euro mit dem Wechselkurs.']]},
+ {id:'g-fk',kind:'game',title:'Karteikarten: Aktien & Kapitalerhöhung',teaser:'Aktienarten, Bezugsrecht, Mittelkurs, Operation blanche.',src:'Zu allen Aktien-Arbeitsblättern',game:'flash',deck:[
+  ['Aktie','Teilhaberpapier: verbrieft ein Mitgliedschaftsrecht, der Aktionär ist Miteigentümer am Grundkapital.'],
+  ['Grundkapital','Gezeichnetes Kapital der AG, mindestens 50.000 €.'],
+  ['Stammaktie','Normalfall mit allen gesetzlichen und satzungsmäßigen Rechten, inklusive Stimmrecht.'],
+  ['Vorzugsaktie','Meist ohne Stimmrecht, dafür höhere Dividende.'],
+  ['Inhaberaktie','Formlos durch Einigung und Übergabe übertragbar.'],
+  ['Namensaktie','Aktionär steht im Aktienregister der AG. Übertragung durch Einigung, Übergabe der indossierten Aktie, Umschreibung.'],
+  ['Vinkulierte Namensaktie','Übertragung nur mit Zustimmung der AG.'],
+  ['Stückaktie','Ohne Nennwert. Anteil am Grundkapital ergibt sich aus der Anzahl der Aktien.'],
+  ['Nennbetragsaktie','Lautet auf einen festen Euro-Betrag, mindestens 1 €.'],
+  ['Belegschaftsaktie','Vergünstigt an Mitarbeiter ausgegeben, steuerlich gefördert.'],
+  ['Junge Aktie','Neue Aktie aus einer Kapitalerhöhung.'],
+  ['Bezugsrecht','§ 186 AktG: Recht der Altaktionäre, junge Aktien im Verhältnis ihres Anteils zu beziehen.'],
+  ['Bezugsverhältnis','Altes Grundkapital : Kapitalerhöhung. So viele alte Aktien braucht man für eine junge.'],
+  ['Mittelkurs','Kurs nach der Kapitalerhöhung: (a × Ka + n × Kn) / (a + n).'],
+  ['Rechnerischer Wert des Bezugsrechts','(Ka − Kn) / (a/n + 1), bei Dividendennachteil Kn + Nachteil einsetzen.'],
+  ['Kurs ex Bezugsrecht','Kurs der alten Aktie minus erste Notiz des Bezugsrechts.'],
+  ['Dividendennachteil','Dividende × Monate ohne Anspruch / 12. Wird zum Ausgabekurs addiert.'],
+  ['Operation blanche','So viele Bezugsrechte verkaufen, dass der Erlös für die restlichen jungen Aktien reicht. Kein eigenes Geld nötig.'],
+  ['Agio bei Aktien','Betrag über dem Nennwert. Fließt in die Kapitalrücklage.'],
+  ['Sperrminorität','Mehr als 25 % des Kapitals. Damit lassen sich ¾-Mehrheits-Beschlüsse blockieren.'],
+  ['Berichtigungsaktien','Gratisaktien aus einer Kapitalerhöhung aus Gesellschaftsmitteln, automatisch zugeteilt.'],
+  ['§ 182 / § 184 AktG','HV-Beschluss mit ¾-Mehrheit / Anmeldung zum Handelsregister.']]}
+]}
+];
+
+/* ---------- Schwedenrätsel ---------- */
+const GRID=['FXKDRZUQWPÜKNZTAOIGA','LAUFZEITMBTZEUOMEWIC','OERPLURAIEGHNBVJSARU','ARSPZTAZEROBONDSQYOG','TBGEHIRIEAIXICRAVÄSN','INENLAINPTGFTEOMKLAU','NMWQUDFSGUANAIUMDEMB','GLISKDAEXNSYGZSEPÜMI','RINKERLNUGIÖIASLFDEE','AMNRXCPUJHDNLFMUEZLR','TVFKJSAWHSNXBYÖRMTVH','EYOKHÄRTZCYQOXFKAREC','NENNWERTÜJSEIUGUOERS','OFHJWBNUMLORQATNRXWR','TILGUNGHKERTEUODDYAE','EMBTNETTIMELHVXEERHV','SFEIEUTRENHBVCSPRXRD','ÜKDSRJNLAEIOUXYTEHUL','ERREIPAPTREWBAIXARNU','XÖTJKÖQEWNLTZRKPQAGH','BTÄSXCGHRENIASÖSDHTC','GLÄUBIGERPAPIERXSTOS'].map(r=>[...r]);
+const WORDS=['ANLEIHE','EMITTENT','NENNWERT','LAUFZEIT','TILGUNG','ZINSEN','PARI','AGIO','DISAGIO','ZEROBONDS','FLOATINGRATENOTES','KURSGEWINN','GLÄUBIGERPAPIER','WERTPAPIER','SCHULDVERSCHREIBUNG','OBLIGATIONEN','SAMMELURKUNDE','GIROSAMMELVERWAHRUNG','BÖRSE','STAAT'];
+
+/* ---------- Zustand ---------- */
+const KEY='ka-wertpapiere-brecht-v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const ALL=[];COLS.forEach(c=>c.cards.forEach(k=>{k.col=c.title;ALL.push(k)}));
+const isEx=k=>k.kind!=='learn';
+function cardProgress(k){
+  if(k.kind==='learn'){ if(k.checklist){const n=k.checklist.filter((_,i)=>S[k.id+'-c'+i]).length;return{done:n===k.checklist.length,txt:n+' / '+k.checklist.length}} return{done:!!S[k.id],txt:S[k.id]?'gelesen':'ungelesen'}}
+  if(k.game==='ws'){const n=WORDS.filter(w=>S['ws-'+w]).length;return{done:n===WORDS.length,txt:n+' / '+WORDS.length+' Begriffe',n}}
+  if(k.game==='flash'){const n=k.deck.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.deck.length,txt:n+' / '+k.deck.length+' gewusst',n}}
+  const n=k.parts.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.parts.length,txt:n+' / '+k.parts.length+' gelöst',n};
+}
+
+/* ---------- Pinnwand rendern ---------- */
+let filter='all';
+const LABEL={learn:'Lernen',ex:'Übung',exam:'Prüfungsaufgabe',game:'Spiel'};
+function renderBoard(){
+  const b=document.getElementById('board');
+  b.innerHTML=COLS.map(c=>{
+    const cards=c.cards.filter(k=>filter==='all'||(filter==='learn'?k.kind==='learn':isEx(k)));
+    if(!cards.length) return '';
+    return `<section class="col"><div class="colhead"><h2>${c.title}</h2><span>${c.sub} · ${cards.length} Karten</span></div>`+
+    cards.map(k=>{const p=cardProgress(k);const cls=p.done?'done':(p.n?'part':'');
+      return `<button class="card k-${k.kind}${p.done?' done':''}" data-open="${k.id}"><div class="band"><span>${LABEL[k.kind]}</span></div><div class="inner"><h3>${k.title}</h3><p>${k.teaser||''}</p><div class="meta"><span>${k.src?k.src.split(',')[0].replace(/^Arbeitsblatt /,'AB '):''}</span><span class="st ${cls}">${p.txt}</span></div></div></button>`}).join('')+'</section>';
+  }).join('');
+  const ex=ALL.filter(isEx),d=ex.filter(k=>cardProgress(k).done).length;
+  document.getElementById('pText').textContent=d+' / '+ex.length+' Übungen';
+  document.getElementById('pBar').style.width=(ex.length?d/ex.length*100:0)+'%';
+}
+
+/* ---------- Detailansicht ---------- */
+const ov=document.getElementById('ov'),sheet=document.getElementById('sheet');
+let cur=null,wsSel=null,flashIdx=0,flashBack=false;
+function partHTML(k,p,i){
+  const pid=k.id+'-'+i,ok=!!S[pid];
+  let ctl='';
+  if(p.t==='mc') ctl='<div class="opts">'+p.opts.map((o,j)=>`<label><input type="radio" name="${pid}" value="${j}" id="${pid}-o${j}"><span>${j+1}&nbsp; ${o}</span></label>`).join('')+'</div>';
+  if(p.t==='match') ctl='<div class="match">'+p.items.map((it,j)=>`<div class="row"><span>${it[0]}</span><select id="${pid}-s${j}" aria-label="Zuordnung ${j+1}"><option value="">– wählen –</option>${p.opts.map((o,m)=>`<option value="${m}">${o}</option>`).join('')}</select></div>`).join('')+'</div>';
+  if(p.t==='num') ctl=`<div class="inrow"><input id="${pid}-n" inputmode="decimal" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis"></div>`;
+  if(p.t==='ratio') ctl=`<div class="inrow"><input class="small" id="${pid}-a" inputmode="numeric" aria-label="a (alte Aktien)" placeholder="a"> : <input class="small" id="${pid}-b" inputmode="numeric" aria-label="n (junge Aktien)" placeholder="n"></div>`;
+  if(p.t==='text') ctl=`<textarea id="${pid}-t" placeholder="Deine Antwort (optional) …"></textarea>`;
+  const btns=p.t==='text'
+    ?`<button class="btn learn" data-act="showsol" data-pid="${pid}">Musterlösung zeigen</button><button class="btn" data-act="selfok" data-pid="${pid}" ${ok?'hidden':''} id="${pid}-self">Hatte ich drauf ✓</button>`
+    :`<button class="btn" data-act="check" data-pid="${pid}">Prüfen</button><button class="btn ghost" data-act="showsol" data-pid="${pid}">Lösung zeigen</button>`;
+  const sol=p.t==='text'?'<b>Musterlösung</b>'+p.sol:p.ex||'';
+  const label=/^[a-h]{1,2}\)|^\d+(\.\d+)?\.?\s|^Schritt/.test(p.q)?'':`<span class="pn">${k.parts.length>1?(i+1)+'.':''}</span>`;
+  return `<section class="part${ok?' ok':''}" id="${pid}"><div class="q">${label}${p.q}</div>${ctl}<div class="actions">${btns}<span class="fb${ok?' good':''}" id="${pid}-fb">${ok?'Gelöst ✓':''}</span></div><div class="sol" id="${pid}-sol" ${ok&&p.t!=='text'?'':'hidden'}>${sol}</div></section>`;
+}
+function openCard(id){
+  const k=ALL.find(x=>x.id===id); if(!k) return; cur=k; wsSel=null; flashIdx=0; flashBack=false;
+  const col=COLS.find(c=>c.cards.includes(k)), idx=col.cards.indexOf(k);
+  let body='';
+  if(k.kind==='learn'){
+    body=k.checklist?'<p>Hake ab, was du sicher kannst.</p>'+k.checklist.map((t,i)=>`<label class="check"><input type="checkbox" data-chk="${k.id}-c${i}" id="${k.id}-c${i}" ${S[k.id+'-c'+i]?'checked':''}><span>${t}</span></label>`).join(''):k.body;
+  } else if(k.game==='ws'){ body=wsHTML(); }
+  else if(k.game==='flash'){ body='<div id="flashArea"></div>'; }
+  else { body=(k.situation?`<div class="situ">${k.situation}</div>`:'')+k.parts.map((p,i)=>partHTML(k,p,i)).join(''); }
+  const prev=col.cards[idx-1],next=col.cards[idx+1];
+  sheet.className='sheet k-'+k.kind;
+  sheet.innerHTML=`<div class="band"><span>${LABEL[k.kind]} · ${k.col}</span><button data-act="close" aria-label="Schließen">Schließen ✕</button></div>
+   <div class="content"><h2 id="dlgTitle">${k.title}</h2>${k.src?`<p class="src">Quelle: ${k.src}</p>`:''}${body}</div>
+   <div class="foot"><div class="nav">${prev?`<button class="btn ghost" data-open="${prev.id}">← ${prev.title.length>26?prev.title.slice(0,24)+'…':prev.title}</button>`:''}${next?`<button class="btn ghost" data-open="${next.id}">${next.title.length>26?next.title.slice(0,24)+'…':next.title} →</button>`:''}</div>
+   ${k.kind==='learn'&&!k.checklist?`<button class="btn learn" data-act="read">${S[k.id]?'Als ungelesen markieren':'Gelesen ✓'}</button>`:''}</div>`;
+  ov.hidden=false; document.body.style.overflow='hidden';
+  if(k.game==='flash') renderFlash();
+  ov.scrollTop=0;
+  sheet.querySelector('[data-act="close"]').focus({preventScroll:true});
+}
+function closeCard(){ov.hidden=true;document.body.style.overflow='';cur=null;renderBoard()}
+function markOk(pid){S[pid]=1;save();const el=document.getElementById(pid);el.classList.add('ok');}
+function check(pid){
+  const k=cur,i=+pid.slice(k.id.length+1),p=k.parts[i],fb=document.getElementById(pid+'-fb');
+  let good=false,msg='';
+  if(p.t==='mc'){
+    const sel=sheet.querySelector(`input[name="${pid}"]:checked`);
+    sheet.querySelectorAll(`input[name="${pid}"]`).forEach(r=>r.parentElement.classList.remove('right','wrong'));
+    if(!sel){fb.className='fb bad';fb.textContent='Bitte eine Antwort wählen.';return}
+    good=+sel.value===p.a; sel.parentElement.classList.add(good?'right':'wrong'); msg=good?'Richtig!':'Leider falsch – versuch es nochmal.';
+  }
+  if(p.t==='match'){
+    let n=0,empty=0; p.items.forEach((it,j)=>{const s=document.getElementById(pid+'-s'+j);s.classList.remove('right','wrong');if(s.value===''){empty++;return}const r=+s.value===it[1];if(r)n++;s.classList.add(r?'right':'wrong')});
+    good=n===p.items.length; msg=good?'Alles richtig!':(empty?`${n} richtig, ${empty} noch offen.`:`${n} von ${p.items.length} richtig.`);
+  }
+  if(p.t==='num'){
+    const inp=document.getElementById(pid+'-n'),v=parseNum(inp.value); inp.classList.remove('right','wrong');
+    if(isNaN(v)){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben.';return}
+    good=Math.abs(v-p.a)<=p.tol+1e-9; inp.classList.add(good?'right':'wrong');
+    msg=good?'Richtig!':(Math.abs(v-p.a)<=Math.max(.5,Math.abs(p.a)*.01)?'Knapp daneben – prüfe das Runden.':'Stimmt noch nicht.');
+  }
+  if(p.t==='ratio'){
+    const a=parseNum(document.getElementById(pid+'-a').value),b=parseNum(document.getElementById(pid+'-b').value);
+    ['a','b'].forEach(x=>document.getElementById(pid+'-'+x).classList.remove('right','wrong'));
+    if(isNaN(a)||isNaN(b)||b===0){fb.className='fb bad';fb.textContent='Bitte beide Seiten ausfüllen.';return}
+    good=Math.abs(a*p.a[1]-b*p.a[0])<1e-9;
+    ['a','b'].forEach(x=>document.getElementById(pid+'-'+x).classList.add(good?'right':'wrong'));
+    msg=good?(a===p.a[0]&&b===p.a[1]?'Richtig!':`Richtig – gekürzt: ${p.a[0]} : ${p.a[1]}`):'Stimmt noch nicht.';
+  }
+  fb.className='fb '+(good?'good':'bad'); fb.textContent=msg;
+  if(good){markOk(pid);document.getElementById(pid+'-sol').hidden=false}
+}
+/* Schwedenrätsel */
+function wsHTML(){
+  return `<p>Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben eines Begriffs. Begriffe stehen waagerecht, senkrecht, diagonal und auch rückwärts. Im Original sind es 22 Begriffe; diese 20 sind hinterlegt.</p>
+  <div class="wsw"><div class="ws" id="ws">${GRID.map((row,r)=>row.map((ch,c)=>`<button data-r="${r}" data-c="${c}" aria-label="${ch} Zeile ${r+1} Spalte ${c+1}">${ch}</button>`).join('')).join('')}</div></div>
+  <div class="fb" id="wsfb"></div><div class="found" id="wsfound"></div>
+  <div class="actions"><button class="btn ghost" data-act="wsshow">Alle Begriffe anzeigen</button><button class="btn ghost" data-act="wsreset">Rätsel zurücksetzen</button></div>
+  <p style="color:var(--muted);font-size:.9rem">Danach: Kannst du jeden Begriff erklären? Prüf dich mit den Karteikarten.</p>`;
+}
+function wsLine(r1,c1,r2,c2){const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),n=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1)))return null;const cells=[];for(let k=0;k<=n;k++)cells.push([r1+dr*k,c1+dc*k]);return cells}
+function wsFind(w){const D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];for(let r=0;r<GRID.length;r++)for(let c=0;c<GRID[0].length;c++)for(const[dr,dc]of D){let ok=true;for(let k=0;k<w.length;k++){const rr=r+dr*k,cc=c+dc*k;if(!GRID[rr]||GRID[rr][cc]!==w[k]){ok=false;break}}if(ok)return[...w].map((_,k)=>[r+dr*k,c+dc*k])}return[]}
+function wsPaint(showAll){
+  const ws=document.getElementById('ws'); if(!ws) return;
+  ws.querySelectorAll('button').forEach(b=>b.classList.remove('f','sel'));
+  WORDS.forEach(w=>{if(S['ws-'+w]) wsFind(w).forEach(([r,c])=>ws.querySelector(`[data-r="${r}"][data-c="${c}"]`).classList.add('f'))});
+  if(wsSel) ws.querySelector(`[data-r="${wsSel[0]}"][data-c="${wsSel[1]}"]`).classList.add('sel');
+  const f=WORDS.filter(w=>S['ws-'+w]);
+  document.getElementById('wsfound').innerHTML=`<b style="width:100%">${f.length} von ${WORDS.length} gefunden</b>`+WORDS.filter(w=>S['ws-'+w]||showAll).map(w=>`<span class="${S['ws-'+w]?'':'miss'}">${w}</span>`).join('');
+}
+/* Karteikarten */
+function renderFlash(){
+  const k=cur,area=document.getElementById('flashArea'),open=k.deck.map((_,i)=>i).filter(i=>!S[k.id+'-'+i]);
+  if(!open.length){area.innerHTML=`<div class="flash"><div class="term">Alle ${k.deck.length} Karten gewusst ✓</div></div><div class="actions"><button class="btn ghost" data-act="flashreset">Stapel neu mischen</button></div>`;return}
+  if(!open.includes(flashIdx)) flashIdx=open[0];
+  const [t,d]=k.deck[flashIdx];
+  area.innerHTML=`<p>${open.length} von ${k.deck.length} Karten offen. Erst selbst erklären, dann umdrehen.</p>
+   <div class="flash">${flashBack?`<small>${t}</small><div class="def">${d}</div>`:`<small>Begriff</small><div class="term">${t}</div>`}</div>
+   <div class="actions">${flashBack?'<button class="btn" data-act="flashok">Wusste ich ✓</button><button class="btn ghost" data-act="flashno">Nochmal üben</button>':'<button class="btn learn" data-act="flip">Umdrehen</button>'}</div>`;
+}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener('click',e=>{
+  const o=e.target.closest('[data-open]'); if(o){openCard(o.dataset.open);return}
+  const ch=e.target.closest('.chip[data-f]'); if(ch){filter=ch.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===ch));renderBoard();return}
+  if(e.target.id==='openNext'){const k=ALL.find(x=>isEx(x)&&!cardProgress(x).done);if(k)openCard(k.id);return}
+  if(e.target===ov){closeCard();return}
+  const a=e.target.closest('[data-act]'); if(!a) return;
+  const act=a.dataset.act,pid=a.dataset.pid;
+  if(act==='close') closeCard();
+  if(act==='check') check(pid);
+  if(act==='showsol'){document.getElementById(pid+'-sol').hidden=false; const s=document.getElementById(pid+'-self'); if(s&&!S[pid]) s.hidden=false;}
+  if(act==='selfok'){markOk(pid);a.hidden=true;const fb=document.getElementById(pid+'-fb');fb.className='fb good';fb.textContent='Gelöst ✓'}
+  if(act==='read'){S[cur.id]=S[cur.id]?0:1;save();a.textContent=S[cur.id]?'Als ungelesen markieren':'Gelesen ✓'}
+  if(act==='flip'){flashBack=true;renderFlash()}
+  if(act==='flashok'){S[cur.id+'-'+flashIdx]=1;save();flashBack=false;const open=cur.deck.map((_,i)=>i).filter(i=>!S[cur.id+'-'+i]);flashIdx=open.find(i=>i>flashIdx)??open[0];renderFlash()}
+  if(act==='flashno'){flashBack=false;const open=cur.deck.map((_,i)=>i).filter(i=>!S[cur.id+'-'+i]);flashIdx=open.find(i=>i>flashIdx)??open[0];renderFlash()}
+  if(act==='flashreset'){cur.deck.forEach((_,i)=>delete S[cur.id+'-'+i]);save();flashIdx=0;renderFlash()}
+  if(act==='wsshow') wsPaint(true);
+  if(act==='wsreset'){WORDS.forEach(w=>delete S['ws-'+w]);save();wsSel=null;wsPaint()}
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#ws button'); if(!b) return;
+  const r=+b.dataset.r,c=+b.dataset.c,fb=document.getElementById('wsfb');
+  if(!wsSel){wsSel=[r,c];wsPaint();fb.textContent='';return}
+  const line=wsLine(wsSel[0],wsSel[1],r,c); wsSel=null;
+  if(line&&line.length>1){const w=line.map(([y,x])=>GRID[y][x]).join(''),rw=[...w].reverse().join('');const hit=WORDS.find(x=>x===w||x===rw);
+    if(hit&&!S['ws-'+hit]){S['ws-'+hit]=1;save();fb.className='fb good';fb.textContent='Gefunden: '+hit}
+    else if(hit){fb.className='fb good';fb.textContent=hit+' hattest du schon.'}
+    else{fb.className='fb bad';fb.textContent=w+' ist keiner der gesuchten Begriffe.'}}
+  else{fb.className='fb bad';fb.textContent='Nur gerade Linien: waagerecht, senkrecht oder diagonal.'}
+  wsPaint();
+});
+document.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(c){S[c.dataset.chk]=c.checked?1:0;save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeCard();if(e.key==='Enter'&&e.target.matches('.part input')){const pid=e.target.closest('.part').id;check(pid)}});
+const _open=openCard; openCard=function(id){_open(id);if(cur&&cur.game==='ws')wsPaint()};
+renderBoard();
+</script>
+
+</body>
+</html>
