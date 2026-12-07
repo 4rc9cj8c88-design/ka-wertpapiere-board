@@ -5,7 +5,7 @@ Stand: 07.12.2026 · Status: 🚀 aktiv
 Lern-Pinnwand im TaskCards-Stil für die Klassenarbeit Wertpapiere (LF 8, Herr Brecht): Lernkarten mit Erklärungen, interaktive Übungen aus den Arbeitsblättern und dem Musterbuch, Schwedenrätsel und Karteikarten. Fertig, wenn alle KA-Themen abgedeckt sind und das Board am Handy läuft.
 
 ## 📍 Stand
-48 Karten in 7 Spalten im TaskCards-Look (lila Fläche, weiße Spaltenköpfe, Inhalt direkt auf farbigen Karten). Fortschritt wird im Browser gespeichert. Läuft über GitHub Pages (öffentlich) und als privates Claude-Artifact.
+Lern-App im Sparbank-Stil der LF-7-Vorlage aus TaskCards: Seitenleiste, Themenseiten mit „Lernen & Merken“ und „Aufgaben zum Üben“, Fortschrittsplan, Mini-Klassenarbeit mit Note, Merkblatt. 35 Aufgaben inkl. 3 Zufallsaufgaben und Musterbuch. Läuft über GitHub Pages (öffentlich) und als privates Claude-Artifact.
 
 ## ✅ Offene Aufgaben
 ### Jetzt
@@ -17,6 +17,7 @@ Lern-Pinnwand im TaskCards-Stil für die Klassenarbeit Wertpapiere (LF 8, Herr B
 - [ ] Die 2 fehlenden Begriffe im Schwedenrätsel finden
 
 ## ✔️ Erledigt
+- 07.12.2026 – Umbau auf Sparbank-Stil (Vorlage: „Rechnungswesen LF 7 – Klassenarbeitsvorbereitung“ aus TaskCards), neu: Zufallsaufgaben Bezugsrecht/Rendite/Kursrichtung, Fortschrittsplan, Mini-Klassenarbeit, Merkblatt
 - 07.12.2026 – Design an echtes TaskCards-Board angepasst (Inhalt auf den Karten statt Popup), Repo öffentlich + GitHub Pages
 - 07.12.2026 – Board gebaut (Aktien, Kapitalerhöhung, Anleihen, Risiken, Rendite, Spiele), Musterbuch S. 13/25/29 eingearbeitet
 
@@ -24,7 +25,8 @@ Lern-Pinnwand im TaskCards-Stil für die Klassenarbeit Wertpapiere (LF 8, Herr B
 - 07.12.2026 – Ein einzelnes HTML ohne Bibliotheken, damit es überall läuft (Artifact, GitHub, lokal).
 - 07.12.2026 – Repo unter 4rc9cj8c88-design, nicht unter Brüll GmbH/Lumio.
 - 07.12.2026 – Repo öffentlich, weil GitHub Pages im kostenlosen Tarif nur mit öffentlichen Repos geht. Musterbuch-Aufgaben bleiben trotzdem drin (Miko: „ist mir egal“). Seite hat noindex.
-- 07.12.2026 – Layout wie TaskCards: Karten zeigen ihren ganzen Inhalt, Farbe = Kartentyp (Blau Lernen, Weiß Übung, Orange Musterbuch, Grün Spiel).
+- 07.12.2026 – Layout wie die LF-7-Lern-App aus TaskCards (Sparbank-Design, Logo von dort übernommen). Der erste TaskCards-Link war der falsche; das TaskCards-Pinnwand-Design ist damit ersetzt.
+- 07.12.2026 – Mini-Klassenarbeit mit linearem Notenschlüssel wie in der Vorlage (100 % = 1,0, 0 % = 6,0); Textaufgaben zählen dort nicht.
 
 ## ❓ Offene Fragen an Miko
 

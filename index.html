@@ -8,165 +8,163 @@
 <body>
 <title>KA Wertpapiere Board</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
+<meta name="color-scheme" content="light">
 <style>
-/* Layout: TaskCards-Pinnwand – lila Fläche, oben App-Leiste, Spalten mit weißem Kopf, Inhalt direkt auf farbigen Karten */
-:root{
-  --board:#8c3cdd; --board-dark:#6a22b5; --bar:#eeeeee;
-  --navy:#174482; --blue:#3ca7dd; --orange:#e4a667; --green:#4fae5a; --white:#ffffff;
-  --ink:#1d2433; --muted:#5b6478; --line:#dfe4ee; --soft:#f2f5fa;
-  --ok:#2b8a3e; --bad:#c62828;
-  --shadow:0 1px 3px rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.14),0 2px 1px -1px rgba(0,0,0,.12);
-  --font:"Roboto",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
-  --mono:"Roboto Mono",ui-monospace,Menlo,monospace;
-  color-scheme:light;
+/* Layout: Sparbank-Lern-App wie die LF-7-Vorlage – Seitenleiste mit Themen, blaues Banner, „Lernen & Merken“ und „Aufgaben zum Üben“ je Thema */
+:root{color-scheme:light;
+  --bg:#d3ebfa; --card:#fff; --ink:#1b2433; --muted:#5b6678; --line:#d3e0f0;
+  --brand:#1659a8; --navy:#0c2d5e; --sky:#cfe3f8; --brand-ink:#fff; --brand-soft:#fff0c2;
+  --ok:#0f6b30; --ok-bg:#a3dfb6; --bad:#5e0b0b; --bad-bg:#ee7f78; --warn:#8a5a00; --warn-bg:#ffd9a8;
+  --radius:12px; --shadow:0 1px 2px rgba(16,24,40,.06),0 2px 8px rgba(16,24,40,.05);
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-[hidden]{display:none!important}
-html{background:var(--board)}
-body{margin:0;min-height:100vh;font-family:var(--font);font-size:14px;line-height:1.5;color:var(--ink);background:var(--board);
-  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-block:0 28px}
-button,select,input,textarea{font:inherit}
-button{cursor:pointer}
-:focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
-
-/* App-Leiste */
-.topbar{display:flex;align-items:center;gap:10px;min-height:56px;color:var(--bar)}
-.iconbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
-.iconbtn:hover{background:rgba(255,255,255,.14)}
-.topbar h1{margin:0;font-size:24px;font-weight:400;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.prog{font-size:13px;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border-radius:16px;padding:5px 12px;white-space:nowrap}
-.info{background:var(--board-dark);color:var(--bar);border-radius:0 0 28px 28px;box-shadow:0 11px 15px -7px rgba(0,0,0,.2),0 24px 38px 3px rgba(0,0,0,.14);padding:14px 20px 22px;margin:0 0 8px;display:flex;flex-direction:column;gap:12px}
-.info h2{margin:0;font-size:25px;font-weight:700;color:#fff}
-.info p{margin:0;max-width:70ch}
-.legend,.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
-.legend i{width:16px;height:16px;border-radius:5px;display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
-.chip{border:0;border-radius:16px;padding:6px 14px;background:rgba(255,255,255,.16);color:#fff;font-weight:500;font-size:13px}
-.chip[aria-pressed="true"]{background:#fff;color:var(--board-dark)}
-.chip.warn{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
-
-/* Pinnwand */
-.board{display:flex;align-items:flex-start;overflow-x:auto;padding-top:10px;padding-bottom:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.list{flex:0 0 350px;padding:0 7px;display:flex;flex-direction:column;gap:14px;min-width:0;scroll-snap-align:start}
-.list.wide{flex-basis:520px}
-.lhead{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:9px 14px;text-align:center;color:var(--navy)}
-.lhead h2{margin:0;font-size:20px;font-weight:700;line-height:1.3}
-.lhead span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
-
-.card{border-radius:14px;box-shadow:var(--shadow);padding:6px 10px 4px;min-width:0}
-.card.c-learn{background:var(--blue);color:#fff}
-.card.c-exam{background:var(--orange);color:#fff}
-.card.c-game{background:var(--green);color:#fff}
-.card.c-ex{background:var(--white);color:var(--navy)}
-.card.flash-on{box-shadow:0 0 0 4px #ffd54f,var(--shadow)}
-.ch h3{margin:2px 0 0;font-size:20px;font-weight:500;line-height:1.3;text-wrap:balance}
-.card .src{margin:2px 0 6px;font-size:12px;opacity:.85}
-.cb{font-size:14px;line-height:21px;padding:0 1px}
-.cb p{margin:6px 0}
-.cb h4{margin:12px 0 4px;font-size:15px;font-weight:700}
-.cb ul,.cb ol{margin:4px 0;padding-left:20px}
-.cb li{margin:2px 0}
-.cb a{color:inherit;text-decoration:underline}
-.cf{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(0,0,0,.08);margin-top:8px;padding:5px 0 2px;font-size:13px;font-variant-numeric:tabular-nums}
-.c-ex .cf{border-top-color:var(--line)}
-.cf .kind{opacity:.85}
-.st{font-weight:500}
-.st.done::before{content:"✓ "}
-.like{border:0;background:rgba(255,255,255,.2);color:inherit;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:500}
-.like.on{background:#fff;color:var(--blue)}
-
-/* Inhalte auf farbigen Karten */
-.tbl{overflow-x:auto;margin:8px 0;background:#fff;color:var(--ink);border-radius:8px}
-.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.4;min-width:300px}
-.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
-.tbl tr:last-child td{border-bottom:0}
-.tbl th{background:var(--soft);color:var(--navy)}
+[hidden],.hide{display:none!important}
+html{background:var(--bg)}
+body{margin:0;font:16px/1.55 var(--font);color:var(--ink);background:var(--bg)}
+a,a:visited{color:var(--brand)}
+input[type=radio],input[type=checkbox]{accent-color:var(--brand)}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+nav.side{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;background:#fff;box-shadow:2px 0 12px rgba(12,45,94,.08);border-top:5px solid var(--brand);padding:18px 12px;padding-left:max(12px,env(safe-area-inset-left,0px))}
+nav.side a{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14.5px}
+nav.side a:hover{background:var(--brand-soft)}
+nav.side a.act{background:linear-gradient(90deg,var(--brand),#2a73c7);color:var(--brand-ink);font-weight:600;box-shadow:0 2px 6px rgba(22,89,168,.3)}
+nav.side a .pg{font-size:11.5px;opacity:.8;white-space:nowrap;font-variant-numeric:tabular-nums}
+nav.side a.brand{display:block;padding:6px 10px 10px;margin:0 0 4px;background:#fff}
+nav.side a.brand img{display:block;width:150px;max-width:100%;height:auto}
+nav.side .ttl{color:var(--navy);padding:8px 10px;margin:0 0 10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:16px;font-weight:700;line-height:1.3}
+nav.side .ttl small{display:block;color:var(--brand);font-weight:600;letter-spacing:.02em;font-size:12px;margin-top:2px}
+main{min-width:0;width:100%;max-width:1000px;padding-block:26px 80px;padding-left:max(16px,env(safe-area-inset-left,0px),min(4vw,44px));padding-right:max(16px,env(safe-area-inset-right,0px),min(4vw,44px))}
+.hero{position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin:0 0 22px;padding:20px 24px;border-radius:16px;color:#fff;background:linear-gradient(120deg,var(--navy) 0%,var(--brand) 70%,#2f7fd6 100%);box-shadow:0 6px 18px rgba(12,45,94,.25)}
+.hero::before,.hero::after{content:"";position:absolute;right:-30px;top:-40px;width:34px;height:260px;background:rgba(255,255,255,.12);transform:rotate(38deg);pointer-events:none}
+.hero::after{right:20px;background:rgba(255,255,255,.08)}
+.hero h2{color:#fff;margin:0 0 4px;font-size:27px;line-height:1.2;text-wrap:balance}
+.hero p{color:#d7e8fb;margin:0}
+.hero-logo{height:64px;width:auto;background:#fff;border-radius:12px;padding:8px 12px;position:relative;z-index:1}
+.sec{font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:26px 0 10px;font-weight:700;color:var(--brand);border-bottom:2px solid var(--sky);padding-bottom:4px}
+h3{margin:0 0 8px;font-size:18px;color:var(--navy);text-wrap:balance}
+h4{margin:14px 0 6px;font-size:15.5px;color:var(--navy)}
+.card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--sky);border-radius:var(--radius);padding:18px 20px;margin:0 0 16px;box-shadow:var(--shadow);overflow-x:auto}
+.card p{margin:8px 0}
+.src{color:var(--muted);font-size:13px;margin:-4px 0 8px!important}
+ul,ol{margin:6px 0;padding-left:22px}
+li{margin:2px 0}
+code{font-family:var(--mono);font-size:.92em}
+.merke{border-left:5px solid var(--brand);background:var(--brand-soft);border-radius:8px;padding:10px 14px;margin:12px 0}
+.box{border-left:5px solid #7fb1e6;background:#eef5fd;border-radius:8px;padding:10px 14px;margin:12px 0}
+.box.merke{border-left-color:var(--brand);background:var(--brand-soft)}
+.situ{background:#eef5fd;border-radius:8px;padding:10px 14px;margin:8px 0 12px}
+.situ b:first-child{display:block;color:var(--navy);margin-bottom:2px}
+.formula{font-family:var(--mono);background:var(--brand-soft);padding:6px 10px;border-radius:8px;margin:6px 0;overflow-x:auto;white-space:nowrap;font-size:14.5px;width:fit-content;max-width:100%}
+.tw{overflow-x:auto;margin:8px 0}
+.tbl{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.tbl th{background:var(--brand-soft)}
 .num{font-variant-numeric:tabular-nums;text-align:right!important;white-space:nowrap}
-.box,.situ,.formula{border-radius:8px;padding:8px 10px;margin:8px 0}
-.box,.situ{background:rgba(255,255,255,.2)}
-.formula{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.22);overflow-x:auto;white-space:nowrap}
-.c-ex .box,.c-ex .situ{background:#fbf3e2;color:var(--ink)}
-.c-ex .formula{background:#eef2fb;color:var(--ink)}
-.situ b:first-child{display:block;margin-bottom:2px}
-.box.merke{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
 .steps{counter-reset:s;list-style:none;padding-left:0!important}
-.steps>li{counter-increment:s;position:relative;padding-left:30px;margin:8px 0}
-.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-size:12px;font-weight:700;display:grid;place-items:center}
-.part .steps>li::before,.c-ex .steps>li::before{background:var(--navy);color:#fff}
-.check{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
-.check input{margin-top:3px;width:17px;height:17px;flex:0 0 auto}
+.steps>li{counter-increment:s;position:relative;padding-left:34px;margin:9px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--brand);color:#fff;font-size:12.5px;font-weight:700;display:grid;place-items:center}
 
-/* Aufgaben-Teile: immer weiße Box, auch auf orangen Karten */
-.part{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:8px 0}
-.part.ok{background:#eef8f0;border-color:#9fd5a9}
-.q{font-weight:500;margin-bottom:6px;color:var(--navy)}
-.opts{display:flex;flex-direction:column;gap:5px}
-.opts label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:13.5px;line-height:1.4}
-.opts label.right{border-color:var(--ok);background:#e9f6ec}
-.opts label.wrong{border-color:var(--bad);background:#fdecec}
-.opts input{margin-top:3px;flex:0 0 auto}
-.match{display:flex;flex-direction:column;gap:4px}
-.match .row{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.4}
-.match .row:last-child{border-bottom:0}
-.match select{width:100%;padding:6px;border:1px solid #c5cbd8;border-radius:8px;background:#fff;color:var(--ink)}
-.match select.right{border-color:var(--ok);background:#e9f6ec}
-.match select.wrong{border-color:var(--bad);background:#fdecec}
-.inrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.inrow input{width:150px;padding:6px 9px;border:1px solid #c5cbd8;border-radius:8px;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
-.inrow input.small{width:64px;text-align:center}
-.inrow input.right{border-color:var(--ok);background:#e9f6ec}
-.inrow input.wrong{border-color:var(--bad);background:#fdecec}
-textarea{width:100%;min-height:80px;padding:7px 9px;border:1px solid #c5cbd8;border-radius:8px;color:var(--ink);background:#fff;resize:vertical}
-.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
-.btn{border:0;border-radius:8px;padding:6px 12px;background:var(--navy);color:#fff;font-weight:500;font-size:13px}
-.btn.ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px #c5cbd8}
-.btn.light{background:rgba(255,255,255,.25);color:#fff}
-.fb{font-weight:500;font-size:13px}
-.fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
-.c-game .fb.good,.c-game .fb.bad{color:#fff}
-.sol{margin-top:8px;background:#eef5ff;border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.5}
-.sol>b:first-child{display:block;color:var(--navy);margin-bottom:2px}
+/* Aufgaben */
+.task{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);margin:0 0 16px;box-shadow:var(--shadow);overflow:hidden}
+.task>header{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 16px;background:linear-gradient(90deg,var(--brand-soft),var(--card));border-bottom:1px solid var(--line)}
+.task>header b{font-size:15.5px;color:var(--navy)}
+.badge{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--card);border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.mb{border-color:#e0b94f;color:var(--warn)}
+.badge.done{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.task .tb{padding:14px 16px;overflow-x:auto}
+.task .tb>p{margin:0 0 8px}
+.qp{margin:12px 0 4px;padding-top:10px;border-top:1px dashed var(--line)}
+.qp:first-of-type{border-top:0;padding-top:0}
+.qp .q{font-weight:600;margin-bottom:6px;color:var(--navy)}
+.task footer{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px;border-top:1px solid var(--line);align-items:center}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:7px 14px}
+button:hover{border-color:var(--brand)}
+button.pri{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600}
+button.sm{padding:3px 10px;font-size:13px}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+input.nin{width:140px;max-width:100%;padding:6px 8px;border:1px solid var(--line);border-radius:6px;font:inherit;text-align:right;background:var(--card);color:var(--ink);font-variant-numeric:tabular-nums}
+input.nin.r{width:64px;text-align:center}
+select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);max-width:100%}
+input.ok,select.ok{border-color:var(--ok);background:var(--ok-bg)}
+input.bad,select.bad{border-color:var(--bad);background:var(--bad-bg)}
+textarea{width:100%;min-height:80px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font:inherit;color:var(--ink);background:#fff;resize:vertical}
+.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mcg label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:8px;cursor:pointer}
+.mcg label:hover{background:var(--brand-soft)}
+.mcg input{margin-top:5px;flex:0 0 auto}
+.mcg.ok{outline:2px solid var(--ok);border-radius:8px}
+.mcg.bad{outline:2px solid var(--bad);border-radius:8px}
+.mt-tbl td:last-child{width:46%}
+.mt-tbl select{width:100%}
+.fb{padding:0 16px 12px;font-size:15px}
+.fb:empty{display:none}
+.fb .res{padding:8px 12px;border-radius:8px}
+.fb .res.good{background:var(--ok-bg);color:var(--ok)}
+.fb .res.part{background:var(--warn-bg);color:var(--warn)}
+.fb .res.nope{background:var(--bad-bg);color:var(--bad)}
+.sol{margin:0 16px 14px;padding:10px 14px;border:1px solid var(--ok);border-radius:8px;background:#e6f6eb;overflow-x:auto}
+.sol .sp{margin:6px 0}
+.sol .sp>i{color:var(--muted)}
 
-/* Schwedenrätsel */
-.wsw{overflow-x:auto;background:#fff;border-radius:8px;padding:6px;margin:8px 0}
-.ws{display:grid;grid-template-columns:repeat(20,var(--cell));gap:2px;--cell:22px;width:max-content}
-.ws button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:4px;background:var(--soft);color:var(--ink);font-family:var(--mono);font-size:12px;font-weight:500;line-height:1}
+/* Überblick, Fortschritt */
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.tile{display:block;text-decoration:none;color:var(--ink)!important;margin:0}
+.tile:hover{border-top-color:var(--brand)}
+.tile h3{font-size:18px}
+.tile p{color:var(--muted);font-size:14.5px}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar.big{height:14px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),#4aa0f0)}
+.muted{color:var(--muted)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.kpi b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill.st0{background:var(--line);color:var(--muted)} .pill.st1{background:var(--warn-bg);color:var(--warn)} .pill.st2{background:var(--ok-bg);color:var(--ok)}
+.mix-top{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.mix-top label{display:flex;flex-direction:column;gap:3px;font-size:14px}
+.score{font-size:20px;font-weight:700}
+.check{display:flex;gap:10px;align-items:flex-start;padding:5px 0}
+.check input{margin-top:5px;width:17px;height:17px;flex:0 0 auto}
+
+/* Schwedenrätsel & Karteikarten */
+.wsw{overflow-x:auto;margin:8px 0}
+.ws{display:grid;grid-template-columns:repeat(20,var(--cell));gap:2px;--cell:28px;width:max-content}
+.ws button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:4px;background:#eef5fd;color:var(--ink);font-family:var(--mono);font-size:14px;font-weight:600;line-height:1}
 .ws button.sel{background:#ffd54f}
-.ws button.f{background:#bfe6c6}
-.found{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.ws button.f{background:var(--ok-bg)}
+.found{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .found b{width:100%}
-.found span{background:#fff;color:var(--ok);border-radius:12px;padding:1px 9px;font-size:12.5px;font-weight:500}
-.found span.miss{background:rgba(255,255,255,.3);color:#fff}
-
-/* Karteikarten */
-.flash{background:#fff;color:var(--ink);border-radius:10px;min-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;margin:8px 0}
-.flash .term{font-size:19px;font-weight:700;color:var(--navy)}
-.flash .def{font-size:14px;line-height:1.5}
+.found span{background:var(--ok-bg);color:var(--ok);border-radius:99px;padding:1px 10px;font-size:13px;font-weight:600}
+.found span.miss{background:var(--line);color:var(--muted)}
+.flash{border:1px solid var(--line);border-radius:12px;min-height:150px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:18px;margin:10px 0;background:#fbfdff}
+.flash .term{font-size:21px;font-weight:700;color:var(--navy)}
 .flash small{color:var(--muted);margin-bottom:6px}
+.wsfb{font-weight:600;font-size:14.5px}
+.wsfb.good{color:var(--ok)} .wsfb.bad{color:var(--bad)}
 
-@media (max-width:520px){
-  .list,.list.wide{flex-basis:88vw}
-  .topbar h1{font-size:19px}
-  .ws{--cell:18px}
-  .ws button{font-size:10.5px}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  nav.side{position:sticky;top:0;z-index:5;height:auto;display:flex;gap:6px;overflow-x:auto;padding:8px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));border-top:0;border-bottom:3px solid var(--brand);white-space:nowrap}
+  nav.side a.brand,nav.side .ttl{display:none}
+  nav.side a{flex:0 0 auto}
+  .hero{padding:16px}.hero-logo{height:48px}
+  .hero h2{font-size:23px}
+  main{padding-top:16px}
+  .ws{--cell:clamp(15px,calc((100vw - 90px)/20),28px)}
+  .ws button{font-size:calc(var(--cell)*.5)}
+  .mt-tbl td{display:block;width:auto!important;border:0;padding:4px 0}
+  .mt-tbl tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}
 }
+@media print{nav.side,.task footer,button{display:none!important}.app{display:block}body{background:#fff;color:#000}.card,.task{box-shadow:none}}
 </style>
 
-<header class="topbar">
-  <button class="iconbtn" id="menuBtn" aria-label="Pinnwand-Infos ein- und ausblenden" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
-  <h1>KA Wertpapiere · Brecht</h1>
-  <span class="prog" id="pText">0 / 0 ✓</span>
-  <button class="iconbtn" id="openNext" aria-label="Zur nächsten offenen Übung" title="Nächste offene Übung"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
-</header>
-<section class="info" id="info" hidden>
-  <h2>KA Wertpapiere · Brecht</h2>
-  <p>LF 8 – Kunden über die Anlage in Finanzinstrumenten beraten. Lernkarten zu Aktien, Kapitalerhöhung, Anleihen, Risiken und Renditerechnung, dazu Übungen aus den Arbeitsblättern und dem Musterbuch. Ergebnis eintippen oder Antwort wählen, dann „Prüfen“. Dein Fortschritt bleibt in diesem Browser gespeichert.</p>
-  <div class="legend"><span><i style="background:var(--blue)"></i>Lernen</span><span><i style="background:#fff"></i>Übung</span><span><i style="background:var(--orange)"></i>Prüfungsaufgabe (Musterbuch)</span><span><i style="background:var(--green)"></i>Spiel</span></div>
-  <div class="filters"><button class="chip" data-f="all" aria-pressed="true">Alle Karten</button><button class="chip" data-f="learn" aria-pressed="false">Nur Lernen</button><button class="chip" data-f="ex" aria-pressed="false">Nur Üben</button><button class="chip warn" id="resetBtn">Fortschritt zurücksetzen</button></div>
-</section>
-<main class="board" id="board" aria-label="Pinnwand"></main>
+<div class="app">
+<nav class="side" id="nav" aria-label="Themen"></nav>
+<main id="main"></main>
+</div>
+
 <script>
 /* Musterbuch-Aufgaben (Westermann, Prüfungsgebiet „Vermögen aufbauen und Risiken absichern“).
  */
@@ -212,6 +210,7 @@ window.MUSTERBUCH=function(tbl){return {
 };};
 </script>
 <script>
+const LOGO='data:image/png;base64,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';
 /* ---------- Helfer ---------- */
 const r2=x=>Math.sign(x)*Math.round(Math.abs(x)*100+1e-7)/100;
 const eur=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
@@ -228,7 +227,7 @@ function d360(a,b){
   d1=Math.min(d1,30);d2=Math.min(d2,30);
   return (y2-y1)*360+(m2-m1)*30+(d2-d1);
 }
-const tbl=(head,rows,numCols=[])=>'<div class="tbl"><table><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(numCols.includes(i)?' class="num"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+const tbl=(head,rows,numCols=[])=>'<div class="tw"><table class="tbl"><thead><tr>'+head.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map((c,i)=>'<td'+(numCols.includes(i)?' class="num"':'')+'>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 
 /* ---------- Renditerechnung ---------- */
 function rcalc(p){
@@ -261,7 +260,7 @@ const RK={kd:'25.10.2019',kk:104.5,z:5.5,nw:25000,vd:'13.07.2021',vk:101.5,bpg:0
 function renditeCard(p){
   const c=rcalc(p);
   const ex='<b>Rechenweg</b>'+rWeg(p);
-  return {id:'rend'+p.n,kind:'ex',title:'Rendite – Aufgabe '+p.n,teaser:p.who+' · '+p.what.replace(/^eine /,''),src:'Arbeitsblatt „Renditerechnung“, Übungsaufgabe '+p.n,
+  return {solOnce:true,id:'rend'+p.n,kind:'ex',title:'Rendite – Aufgabe '+p.n,teaser:p.who+' · '+p.what.replace(/^eine /,''),src:'Arbeitsblatt „Renditerechnung“, Übungsaufgabe '+p.n,
    situation:`<b>Ausgangslage</b>${p.who} kauft am ${p.kd} ${p.what} zum Kurs von ${de(p.kk,2)} %. Nennwert ${eur(p.nw)}, Zinssatz ${de(p.z,1)} %. Verkauf am ${p.vd} zum Kurs von ${de(p.vk,2)} %.<br>Gebühren bei Kauf und Verkauf: Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert${p.bpg?'; Börsenplatzgebühr '+eur(p.bpg):''}. Anteilige Depotgebühren: ${eur(p.dep)}.`,
    parts:[
     {t:'num',q:'Kaufpreis inkl. Gebühren (€)',a:c.kauf,tol:.05,ex},
@@ -521,7 +520,7 @@ const COLS=[
    {t:'mc',q:'Ein Anleger kauft eine US-Dollar-Anleihe. Der Dollar verliert gegenüber dem Euro an Wert. Folge?',opts:['Extragewinn in Euro','Extraverlust in Euro','Keine Auswirkung'],a:1,ex:'<b>Lösung</b>Zinsen und Rückzahlung in Dollar sind in Euro umgerechnet weniger wert → Währungsverlust.'}]}
 ]},
 
-{title:'Renditerechnung',sub:'Sechs Schritte, sechs Aufgaben',cards:[
+{title:'Renditerechnung',sub:'Sechs Schritte · Übungs- und Zufallsaufgaben',cards:[
  {id:'e-schema',kind:'learn',title:'Rendite einer Anleihe in 6 Schritten',teaser:'Komplett durchgerechnet am Beispiel Herr K. (Spanien-Anleihe).',src:'Handbuch „Renditeberechnung von Anleihen“',
   body:`<p>Wie sehr sich eine Anleihe gelohnt hat, sieht man nicht auf den ersten Blick: Kursbewegungen, Gebühren und die Anlagedauer spielen mit. Deshalb rechnet man eine <b>Rendite in % p.a.</b></p>
   <div class="situ"><b>Herr K.</b>Kauf am Freitag, 25.10.2019, Staatsanleihe Spanien zu 104,5 %. Verkauf am 13.07.2021 zu 101,5 %. Nennwert 25.000 €, Zinssatz 5,5 % p.a. Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert; anteilige Depotgebühr 35,50 €.</div>
@@ -529,7 +528,7 @@ const COLS=[
   <div class="box merke"><b>Typische Fehler:</b> „Mindestens vom Nennwert“ heißt: Provision vom <i>höheren</i> Wert (Kurswert oder Nennwert). Courtage immer vom Nennwert. Beim Kauf Gebühren <b>addieren</b>, beim Verkauf <b>abziehen</b>. Rendite immer auf den <b>Kaufpreis inkl. Gebühren</b> beziehen.</div>
   <div class="box"><b>30/360:</b> Jeder Monat hat 30 Tage, das Jahr 360. Tage = (Jahre × 360) + (Monate × 30) + Tage. Ein 31. zählt als 30.<br>Gerechnet wird hier vom Kauf- bis zum Verkaufsdatum. Falls Herr Brecht mit Valuta (Handelstag + 2 Börsentage) rechnet, ändert sich die Tageszahl leicht und die Rendite um wenige Hundertstel.</div>
   <p>Lernvideo: <a href="https://www.youtube.com/watch?v=wXow17_bOGQ" target="_blank" rel="noopener">Renditeberechnung von Anleihen (YouTube)</a></p>`},
- {id:'e-herrk',kind:'ex',title:'Erst mal nachrechnen: Herr K.',teaser:'Das Beispiel aus dem Handbuch selbst durchrechnen.',src:'Handbuch „Renditeberechnung“, Arbeitsauftrag',
+ {solOnce:true,id:'e-herrk',kind:'ex',title:'Erst mal nachrechnen: Herr K.',teaser:'Das Beispiel aus dem Handbuch selbst durchrechnen.',src:'Handbuch „Renditeberechnung“, Arbeitsauftrag',
   situation:'<b>Ausgangslage</b>Herr K. kauft am 25.10.2019 eine Staatsanleihe von Spanien zu 104,5 % und verkauft sie am 13.07.2021 zu 101,5 %. Nennwert 25.000 €, Zinssatz 5,5 % p.a. Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert; anteilige Depotgebühr 35,50 €.',
   parts:(()=>{const c=rcalc(RK),ex='<b>Rechenweg</b>'+rWeg(RK);return[
    {t:'num',q:'Schritt 1: Zinsertrag pro Jahr (€)',a:c.zins,tol:.01,ex},
@@ -602,180 +601,266 @@ if(typeof window.MUSTERBUCH==='function'){const mb=window.MUSTERBUCH(tbl);COLS.f
 const GRID=['FXKDRZUQWPÜKNZTAOIGA','LAUFZEITMBTZEUOMEWIC','OERPLURAIEGHNBVJSARU','ARSPZTAZEROBONDSQYOG','TBGEHIRIEAIXICRAVÄSN','INENLAINPTGFTEOMKLAU','NMWQUDFSGUANAIUMDEMB','GLISKDAEXNSYGZSEPÜMI','RINKERLNUGIÖIASLFDEE','AMNRXCPUJHDNLFMUEZLR','TVFKJSAWHSNXBYÖRMTVH','EYOKHÄRTZCYQOXFKAREC','NENNWERTÜJSEIUGUOERS','OFHJWBNUMLORQATNRXWR','TILGUNGHKERTEUODDYAE','EMBTNETTIMELHVXEERHV','SFEIEUTRENHBVCSPRXRD','ÜKDSRJNLAEIOUXYTEHUL','ERREIPAPTREWBAIXARNU','XÖTJKÖQEWNLTZRKPQAGH','BTÄSXCGHRENIASÖSDHTC','GLÄUBIGERPAPIERXSTOS'].map(r=>[...r]);
 const WORDS=['ANLEIHE','EMITTENT','NENNWERT','LAUFZEIT','TILGUNG','ZINSEN','PARI','AGIO','DISAGIO','ZEROBONDS','FLOATINGRATENOTES','KURSGEWINN','GLÄUBIGERPAPIER','WERTPAPIER','SCHULDVERSCHREIBUNG','OBLIGATIONEN','SAMMELURKUNDE','GIROSAMMELVERWAHRUNG','BÖRSE','STAAT'];
 
-/* ---------- Zustand ---------- */
-const KEY='ka-wertpapiere-brecht-v1';
-let S={};
-try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const ALL=[],PART={};
-COLS.forEach(c=>c.cards.forEach(k=>{k.col=c.title;ALL.push(k);(k.parts||[]).forEach((p,i)=>PART[k.id+'-'+i]={k,p,i})}));
-const byId=id=>ALL.find(k=>k.id===id);
-const isEx=k=>k.kind!=='learn';
-function cardProgress(k){
-  if(k.kind==='learn'){ if(k.checklist){const n=k.checklist.filter((_,i)=>S[k.id+'-c'+i]).length;return{done:n===k.checklist.length,txt:n+' / '+k.checklist.length+' sicher'}} return{done:!!S[k.id],txt:''}}
-  if(k.game==='ws'){const n=WORDS.filter(w=>S['ws-'+w]).length;return{done:n===WORDS.length,txt:n+' / '+WORDS.length+' gefunden'}}
-  if(k.game==='flash'){const n=k.deck.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.deck.length,txt:n+' / '+k.deck.length+' gewusst'}}
-  const n=k.parts.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.parts.length,txt:n+' / '+k.parts.length+' gelöst'};
-}
-const LABEL={learn:'Lernen',ex:'Übung',exam:'Prüfungsaufgabe',game:'Spiel'};
+/* ===================== App (Sparbank-Stil) ===================== */
+const KEY='ka-wertpapiere-brecht-v3';
+let S={prog:{},stat:{},chk:{},ws:{},fl:{}};
+try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&typeof o==='object')S=Object.assign(S,o)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const h=html=>{const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstChild};
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+const dstr=(d,m,y)=>String(d).padStart(2,'0')+'.'+String(m).padStart(2,'0')+'.'+y;
 
-/* ---------- Karten ---------- */
-function partHTML(k,p,i){
-  const pid=k.id+'-'+i,ok=!!S[pid];
-  let ctl='';
-  if(p.t==='mc') ctl='<div class="opts">'+p.opts.map((o,j)=>`<label><input type="radio" name="${pid}" value="${j}" id="${pid}-o${j}"><span>${j+1}&nbsp; ${o}</span></label>`).join('')+'</div>';
-  if(p.t==='match') ctl='<div class="match">'+p.items.map((it,j)=>`<div class="row"><span>${it[0]}</span><select id="${pid}-s${j}" aria-label="Zuordnung ${j+1}"><option value="">– wählen –</option>${p.opts.map((o,m)=>`<option value="${m}">${o}</option>`).join('')}</select></div>`).join('')+'</div>';
-  if(p.t==='num') ctl=`<div class="inrow"><input id="${pid}-n" inputmode="decimal" autocomplete="off" placeholder="Ergebnis" aria-label="Ergebnis"></div>`;
-  if(p.t==='ratio') ctl=`<div class="inrow"><input class="small" id="${pid}-a" inputmode="numeric" aria-label="a (alte Aktien)" placeholder="a"> : <input class="small" id="${pid}-b" inputmode="numeric" aria-label="n (junge Aktien)" placeholder="n"></div>`;
-  if(p.t==='text') ctl=`<textarea id="${pid}-t" placeholder="Deine Antwort (optional) …"></textarea>`;
-  const btns=p.t==='text'
-    ?`<button class="btn" data-act="showsol" data-pid="${pid}">Musterlösung zeigen</button><button class="btn ghost" data-act="selfok" data-pid="${pid}" id="${pid}-self" hidden>Hatte ich drauf ✓</button>`
-    :`<button class="btn" data-act="check" data-pid="${pid}">Prüfen</button><button class="btn ghost" data-act="showsol" data-pid="${pid}">Lösung zeigen</button>`;
-  const sol=p.t==='text'?'<b>Musterlösung</b>'+p.sol:p.ex||'';
-  const plain=/^[a-h]{1,2}\)|^\d+(\.\d+)?\.?\s|^Schritt/.test(p.q)||k.parts.length===1;
-  return `<section class="part${ok?' ok':''}" id="${pid}"><div class="q">${plain?'':(i+1)+'. '}${p.q}</div>${ctl}<div class="actions">${btns}<span class="fb${ok?' good':''}" id="${pid}-fb">${ok?'Gelöst ✓':''}</span></div><div class="sol" id="${pid}-sol" ${ok&&p.t!=='text'?'':'hidden'}>${sol}</div></section>`;
+/* ---------- Zufallsaufgaben ---------- */
+function genBR(){
+  const a=pick([2,3,4,5,6,7,8,10]),erh=pick([5,8,10,12,15,20,25,30,40,50]),alt=erh*a,neu=alt+erh;
+  const ka=rnd(24,260)+pick([0,0,.5]); const kn=Math.round(ka*rnd(55,82)/100);
+  const mon=pick([0,0,3,4,6,8,9]); const div=mon?pick([.6,.9,1.2,1.5,1.8,2.4,3]):0; const dn=div*mon/12; const dnS=Math.abs(dn*100-Math.round(dn*100))<1e-9?de(dn):de(dn,3);
+  const br=r2((ka-(kn+dn))/(a+1)); const bestand=a*rnd(4,60);
+  const dtext=mon?` Die jungen Aktien sind ab 1. ${MON[mon]} dividendenberechtigt (Geschäftsjahr = Kalenderjahr), erwartete Dividende ${de(div)} €.`:' Die jungen Aktien sind für das ganze Geschäftsjahr dividendenberechtigt.';
+  const parts=[{t:'ratio',q:'Bezugsverhältnis',a:[a,1],ex:`${de(alt,0)} : ${de(erh,0)} = <b>${a} : 1</b>`}];
+  if(mon) parts.push({t:'num',q:'Dividendennachteil der jungen Aktie (€)',a:dn,tol:.006,ex:`${mon} Monate ohne Anspruch → ${de(div)} × ${mon}/12 = <b>${dnS} €</b>`});
+  parts.push({t:'num',q:'Rechnerischer Wert des Bezugsrechts (€, 2 Stellen)',a:br,tol:.01,ex:`(${de(ka)} − (${de(kn)}${mon?' + '+dnS:''})) / (${a} + 1) = ${mon?de(ka-kn-dn,3):de(ka-kn)} / ${a+1} = <b>${eur(br)}</b>`});
+  parts.push({t:'num',q:`Ein Aktionär hat ${de(bestand,0)} Aktien. Wie viele junge Aktien kann er beziehen?`,a:bestand/a,tol:0,ex:`${de(bestand,0)} : ${a} = <b>${de(bestand/a,0)} junge Aktien</b>`});
+  return {situation:`<b>Ausgangslage</b>Eine AG erhöht ihr Grundkapital von ${de(alt,0)} Mio. € auf ${de(neu,0)} Mio. €. Kurs der alten Aktie ${eur(ka)}, Ausgabekurs der jungen Aktie ${eur(kn)}.${dtext}`,parts};
 }
-function cardHTML(k){
-  const p=cardProgress(k);
-  let body='';
-  if(k.kind==='learn') body=k.checklist?k.checklist.map((t,i)=>`<label class="check"><input type="checkbox" data-chk="${k.id}-c${i}" id="${k.id}-c${i}" ${S[k.id+'-c'+i]?'checked':''}><span>${t}</span></label>`).join(''):k.body;
-  else if(k.game==='ws') body=wsHTML();
-  else if(k.game==='flash') body=`<div id="fl-${k.id}">${flashHTML(k)}</div>`;
-  else body=(k.situation?`<div class="situ">${k.situation}</div>`:'')+k.parts.map((pp,i)=>partHTML(k,pp,i)).join('');
-  const right=(k.kind==='learn'&&!k.checklist)
-    ?`<button class="like${S[k.id]?' on':''}" data-act="read" data-card="${k.id}" aria-pressed="${!!S[k.id]}">${S[k.id]?'✓ gelesen':'gelesen?'}</button>`
-    :`<span class="st${p.done?' done':''}" id="st-${k.id}">${p.txt}</span>`;
-  return `<article class="card c-${k.kind}" id="card-${k.id}"><div class="ch"><h3>${k.title}</h3></div>${k.src?`<p class="src">${k.src}</p>`:''}<div class="cb">${body}</div><div class="cf"><span class="kind">${LABEL[k.kind]}</span>${right}</div></article>`;
+function genRend(){
+  const y=rnd(2018,2021),m=rnd(1,12),d=rnd(1,28);let y2,m2,d2;
+  do{y2=y+rnd(1,3);m2=rnd(1,12);d2=rnd(1,28)}while(d360(dstr(d,m,y),dstr(d2,m2,y2))<300);
+  const p={nw:pick([10000,20000,25000,40000,50000]),z:pick([1.5,2,2.25,2.5,3,3.5,4,4.5,5,5.5,6,7]),kk:90+rnd(0,72)*.25,vk:90+rnd(0,72)*.25,kd:dstr(d,m,y),vd:dstr(d2,m2,y2),bpg:pick([0,0,2,5.5]),dep:r2(rnd(800,6000)/100)};
+  const c=rcalc(p),ex='<b>Rechenweg</b>'+rWeg(p);
+  return {situation:`<b>Ausgangslage</b>Kauf am ${p.kd} zum Kurs von ${de(p.kk)} %, Verkauf am ${p.vd} zum Kurs von ${de(p.vk)} %. Nennwert ${eur(p.nw)}, Zinssatz ${de(p.z)} %.<br>Gebühren bei Kauf und Verkauf: Provision 0,5 % vom Kurswert, mindestens vom Nennwert; Courtage 0,75 ‰ vom Nennwert${p.bpg?'; Börsenplatzgebühr '+eur(p.bpg):''}. Anteilige Depotgebühren ${eur(p.dep)}.`,
+   parts:[{t:'num',q:'Kaufpreis inkl. Gebühren (€)',a:c.kauf,tol:.05,ex},{t:'num',q:'Verkaufserlös nach Gebühren (€)',a:c.verk,tol:.05,ex},{t:'num',q:'Anlagedauer in Tagen (30/360)',a:c.tage,tol:0,ex},{t:'num',q:'Rendite in % p.a. (2 Stellen)',a:r2(c.ren),tol:.02,ex}],solOnce:true};
+}
+function genZins(){
+  const cases=shuffle([
+    ['Der Marktzins steigt deutlich.','fällt'],['Der Marktzins sinkt.','steigt'],
+    ['Die Ratingagentur stuft den Emittenten von A auf BB herab.','fällt'],['Der Emittent wird von BBB auf AA heraufgestuft.','steigt'],
+    ['Es handelt sich um einen Floater, der Marktzins steigt.','bleibt etwa gleich'],['Die Anleihe nähert sich ihrer Fälligkeit (Rückzahlung zu 100 %), aktueller Kurs 97 %.','steigt']]).slice(0,4);
+  const o=['steigt','fällt','bleibt etwa gleich'];
+  return {situation:'<b>Ausgangslage</b>Wie verändert sich jeweils der Kurs einer bereits umlaufenden Anleihe? Wenn nichts anderes steht, ist es eine Festzinsanleihe.',
+   parts:[{t:'match',q:'Ordne zu.',opts:o,items:cases.map(([s,r])=>[s,o.indexOf(r)]),ex:'Festzins: Marktzins ↑ → Kurs ↓ und umgekehrt. Schlechteres Rating → höhere Rendite gefordert → Kurs ↓. Floater: Zins passt sich an, Kurs bleibt nahe 100 %. Zum Laufzeitende läuft der Kurs auf den Rückzahlungskurs zu.'}]};
+}
+const GENS={
+  'Kapitalerhöhung':[{id:'gen-br',kind:'ex',title:'Bezugsrecht berechnen',gen:genBR}],
+  'Anleihen':[{id:'gen-zins',kind:'ex',title:'Was passiert mit dem Kurs?',gen:genZins}],
+  'Renditerechnung':[{id:'gen-rend',kind:'ex',title:'Rendite einer Anleihe berechnen',gen:genRend}]
+};
+
+/* ---------- Module ---------- */
+const TOPIC_ID={'Aktien':'aktien','Kapitalerhöhung':'ke','Anleihen':'anleihen','Risiken & Magisches Dreieck':'risiken','Renditerechnung':'rendite','Begriffe & Spiele':'spiele'};
+const NAVNAME={'Risiken & Magisches Dreieck':'Risiken & Magisches Dreieck','Begriffe & Spiele':'Begriffe & Spiele'};
+const CHECKLIST=(COLS.find(c=>c.title==='Start').cards.find(k=>k.id==='check')||{}).checklist||[];
+const MODS=COLS.filter(c=>TOPIC_ID[c.title]).map(c=>({id:TOPIC_ID[c.title],title:c.title,sub:c.sub,
+  learn:c.cards.filter(k=>k.kind==='learn'),
+  tasks:[...c.cards.filter(k=>k.kind!=='learn'),...(GENS[c.title]||[])]}));
+const TASKS=MODS.flatMap(m=>m.tasks);
+const isAuto=p=>p.t!=='text';
+const counts=m=>({done:m.tasks.filter(t=>S.prog[t.id]).length,tot:m.tasks.length});
+
+/* ---------- Aufgaben-Karten ---------- */
+let RID=0;
+function partHTML(p,i,uid){
+  const n=uid+'-'+i;let c='';
+  if(p.t==='mc') c=`<div class="mcg" data-i="${i}">${p.opts.map((o,j)=>`<label><input type="radio" name="${n}" value="${j}"><span>${j+1}&nbsp; ${o}</span></label>`).join('')}</div>`;
+  if(p.t==='match') c=`<div class="tw"><table class="tbl mt-tbl"><tbody>${p.items.map((it,j)=>`<tr><td>${it[0]}</td><td><select class="msel" data-i="${i}" data-j="${j}" aria-label="Zuordnung ${j+1}"><option value="">–</option>${p.opts.map((o,m)=>`<option value="${m}">${o}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`;
+  if(p.t==='num') c=`<div class="inrow"><input class="nin" data-i="${i}" inputmode="decimal" autocomplete="off" aria-label="Ergebnis"></div>`;
+  if(p.t==='ratio') c=`<div class="inrow"><input class="nin r" data-i="${i}" data-k="a" inputmode="numeric" aria-label="a" placeholder="a"> : <input class="nin r" data-i="${i}" data-k="b" inputmode="numeric" aria-label="n" placeholder="n"></div>`;
+  if(p.t==='text') c=`<textarea aria-label="Deine Antwort" placeholder="Deine Antwort (optional) …"></textarea>`;
+  return `<div class="qp"><div class="q">${p.q}</div>${c}</div>`;
+}
+function solHTML(spec,parts){
+  const seen=new Set();
+  return '<b>Lösung</b>'+parts.map(p=>{const x=p.t==='text'?p.sol:(p.ex||'');if(!x||seen.has(x))return '';seen.add(x);return `<div class="sp">${parts.length>1&&!spec.solOnce?`<i>${p.q}</i><br>`:''}${x}</div>`}).join('');
+}
+function checkParts(card,parts){
+  let ok=0,tot=0;
+  parts.forEach((p,i)=>{
+    if(p.t==='mc'){tot++;const g=card.querySelector(`.mcg[data-i="${i}"]`),c=g.querySelector('input:checked'),r=!!c&&+c.value===p.a;g.classList.toggle('ok',r);g.classList.toggle('bad',!r);if(r)ok++}
+    if(p.t==='match'){p.items.forEach((it,j)=>{tot++;const s=card.querySelector(`select[data-i="${i}"][data-j="${j}"]`),r=s.value!==''&&+s.value===it[1];s.classList.toggle('ok',r);s.classList.toggle('bad',!r);if(r)ok++})}
+    if(p.t==='num'){tot++;const inp=card.querySelector(`input[data-i="${i}"]`),v=parseNum(inp.value),r=!isNaN(v)&&Math.abs(v-p.a)<=p.tol+1e-9;inp.classList.toggle('ok',r);inp.classList.toggle('bad',!r);if(r)ok++}
+    if(p.t==='ratio'){tot++;const A=card.querySelector(`input[data-i="${i}"][data-k="a"]`),B=card.querySelector(`input[data-i="${i}"][data-k="b"]`),a=parseNum(A.value),b=parseNum(B.value),r=!isNaN(a)&&!isNaN(b)&&b>0&&Math.abs(a*p.a[1]-b*p.a[0])<1e-9;[A,B].forEach(x=>{x.classList.toggle('ok',r);x.classList.toggle('bad',!r)});if(r)ok++}
+  });
+  return {ok,tot,perfect:ok===tot};
+}
+function badgeText(def){if(S.prog[def.id])return '✔ gelöst';if(def.gen)return 'Zufallsaufgabe';return {exam:'Musterbuch',game:'Spiel'}[def.kind]||'Aufgabe'}
+function buildTask(def,opts={}){
+  const exam=!!opts.exam,uid='t'+(++RID);
+  const card=h(`<section class="task" id="task-${def.id}${exam?'-x':''}"><header><b></b><span class="badge"></span></header><div class="tb"></div><div class="fb" role="status" aria-live="polite"></div><div class="sol hide"></div><footer></footer></section>`);
+  const tb=card.querySelector('.tb'),fb=card.querySelector('.fb'),sol=card.querySelector('.sol'),foot=card.querySelector('footer'),badge=card.querySelector('.badge');
+  let spec,parts;
+  const setBadge=()=>{badge.textContent=exam?(def.gen?'Zufallsaufgabe':'Aufgabe'):badgeText(def);badge.classList.toggle('done',!exam&&!!S.prog[def.id]);badge.classList.toggle('mb',def.kind==='exam'&&!S.prog[def.id])};
+  const render=()=>{
+    spec=def.gen?def.gen():def; parts=(spec.parts||[]).filter(p=>!exam||isAuto(p));
+    card.querySelector('header b').textContent=(opts.idx?`Aufgabe ${opts.idx}: `:'')+def.title; setBadge();
+    tb.innerHTML=(def.src&&!exam?`<p class="src">Quelle: ${def.src}</p>`:'')+(spec.situation?`<div class="situ">${spec.situation}</div>`:'')+parts.map((p,i)=>partHTML(p,i,uid)).join('');
+    sol.innerHTML=solHTML(spec,parts); sol.classList.add('hide'); fb.innerHTML='';
+  };
+  if(def.game){ renderGame(def,card,tb,foot,setBadge); return card; }
+  render();
+  card._check=()=>checkParts(card,parts);
+  card._showSol=()=>sol.classList.remove('hide');
+  if(exam){foot.remove();return card}
+  const hasAuto=()=>parts.some(isAuto);
+  const b1=h('<button class="pri" type="button">Prüfen</button>'),b2=h('<button type="button">Lösung zeigen</button>'),b4=h('<button type="button" hidden>Hatte ich drauf ✓</button>');
+  b1.onclick=()=>{
+    const r=checkParts(card,parts); const st=S.stat[def.id]||(S.stat[def.id]={a:0,w:0}); st.a++; if(!r.perfect)st.w++;
+    const cls=r.perfect?'good':(r.ok>0?'part':'nope');
+    fb.innerHTML=`<div class="res ${cls}">${r.perfect?'✔ Alles richtig!':`${r.ok} von ${r.tot} Angaben richtig.`}</div>`;
+    if(r.perfect){S.prog[def.id]=1;sol.classList.remove('hide')}
+    save();setBadge();updateNav();
+  };
+  b2.onclick=()=>{sol.classList.toggle('hide');if(!hasAuto()&&!S.prog[def.id])b4.hidden=sol.classList.contains('hide')};
+  b4.onclick=()=>{S.prog[def.id]=1;save();setBadge();updateNav();b4.hidden=true;fb.innerHTML='<div class="res good">✔ Als gelöst markiert.</div>'};
+  if(hasAuto()) foot.append(b1,b2); else {b2.textContent='Musterlösung zeigen';b2.classList.add('pri');foot.append(b2,b4)}
+  if(def.gen){const b3=h('<button type="button">↻ Neue Zahlen</button>');b3.onclick=render;foot.append(b3)}
+  card.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input.nin')){e.preventDefault();b1.click()}});
+  return card;
 }
 
-/* ---------- Pinnwand ---------- */
-let filter='all';
-function renderBoard(){
-  document.getElementById('board').innerHTML=COLS.map(c=>{
-    const cards=c.cards.filter(k=>filter==='all'||(filter==='learn'?k.kind==='learn':isEx(k)));
-    if(!cards.length) return '';
-    return `<section class="list${c.wide?' wide':''}"><div class="lhead"><h2>${c.title}</h2><span>${c.sub}</span></div>${cards.map(cardHTML).join('')}</section>`;
-  }).join('');
-  wsPaint(); updateProgress();
-}
-function updateProgress(){
-  const ex=ALL.filter(isEx),d=ex.filter(k=>cardProgress(k).done).length;
-  document.getElementById('pText').textContent=d+' / '+ex.length+' ✓';
-}
-function updateStatus(k){
-  const el=document.getElementById('st-'+k.id); if(el){const p=cardProgress(k);el.textContent=p.txt;el.classList.toggle('done',p.done)}
-  updateProgress();
-}
-
-/* ---------- Prüfen ---------- */
-function markOk(pid){S[pid]=1;save();document.getElementById(pid).classList.add('ok');updateStatus(PART[pid].k)}
-function check(pid){
-  const {p}=PART[pid],fb=document.getElementById(pid+'-fb');
-  let good=false,msg='';
-  if(p.t==='mc'){
-    const all=document.querySelectorAll(`input[name="${pid}"]`),sel=document.querySelector(`input[name="${pid}"]:checked`);
-    all.forEach(r=>r.parentElement.classList.remove('right','wrong'));
-    if(!sel){fb.className='fb bad';fb.textContent='Bitte eine Antwort wählen.';return}
-    good=+sel.value===p.a; sel.parentElement.classList.add(good?'right':'wrong'); msg=good?'Richtig!':'Leider falsch – versuch es nochmal.';
+/* ---------- Spiele ---------- */
+function renderGame(def,card,tb,foot,setBadge){
+  foot.remove();
+  const done=()=>{const d=def.game==='ws'?WORDS.every(w=>S.ws[w]):def.deck.every((_,i)=>S.fl[def.id+'-'+i]);if(d&&!S.prog[def.id]){S.prog[def.id]=1;save();updateNav()}if(!d&&S.prog[def.id]){delete S.prog[def.id];save();updateNav()}setBadge()};
+  card.querySelector('header b').textContent=def.title;
+  if(def.game==='ws'){
+    let sel=null;
+    tb.innerHTML=`<p class="src">Quelle: ${def.src}</p><p>Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben eines Begriffs: waagerecht, senkrecht, diagonal, auch rückwärts. Laut Arbeitsblatt sind es 22 Begriffe, 20 davon sind hier hinterlegt.</p>
+     <div class="wsw"><div class="ws">${GRID.map((row,r)=>row.map((ch,c)=>`<button type="button" data-r="${r}" data-c="${c}" aria-label="${ch}, Zeile ${r+1}, Spalte ${c+1}">${ch}</button>`).join('')).join('')}</div></div>
+     <div class="wsfb" role="status"></div><div class="found"></div>
+     <div class="inrow"><button type="button" data-a="show">Alle Begriffe anzeigen</button><button type="button" data-a="reset">Rätsel zurücksetzen</button></div>`;
+    const ws=tb.querySelector('.ws'),fbx=tb.querySelector('.wsfb');
+    const paint=all=>{ws.querySelectorAll('button').forEach(b=>b.classList.remove('f','sel'));WORDS.forEach(w=>{if(S.ws[w])wsFind(w).forEach(([r,c])=>ws.querySelector(`[data-r="${r}"][data-c="${c}"]`).classList.add('f'))});if(sel)ws.querySelector(`[data-r="${sel[0]}"][data-c="${sel[1]}"]`).classList.add('sel');const f=WORDS.filter(w=>S.ws[w]);tb.querySelector('.found').innerHTML=`<b>${f.length} von ${WORDS.length} gefunden</b>`+WORDS.filter(w=>S.ws[w]||all).map(w=>`<span class="${S.ws[w]?'':'miss'}">${w}</span>`).join('');done()};
+    ws.onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.r,c=+b.dataset.c;
+      if(!sel){sel=[r,c];fbx.textContent='';paint();return}
+      const line=wsLine(sel[0],sel[1],r,c);sel=null;
+      if(line&&line.length>1){const w=line.map(([y,x])=>GRID[y][x]).join(''),rw=[...w].reverse().join(''),hit=WORDS.find(x=>x===w||x===rw);
+        if(hit){fbx.className='wsfb good';fbx.textContent=S.ws[hit]?hit+' hattest du schon.':'Gefunden: '+hit;S.ws[hit]=1;save()}else{fbx.className='wsfb bad';fbx.textContent=w+' ist keiner der gesuchten Begriffe.'}}
+      else{fbx.className='wsfb bad';fbx.textContent='Nur gerade Linien: waagerecht, senkrecht oder diagonal.'}
+      paint()};
+    tb.querySelector('[data-a="show"]').onclick=()=>paint(true);
+    tb.querySelector('[data-a="reset"]').onclick=()=>{WORDS.forEach(w=>delete S.ws[w]);save();sel=null;paint()};
+    paint();
+  } else {
+    let idx=0,back=false;
+    const open=()=>def.deck.map((_,i)=>i).filter(i=>!S.fl[def.id+'-'+i]);
+    const next=()=>{const o=open();back=false;idx=o.find(i=>i>idx)??o[0]??0};
+    const draw=()=>{const o=open();
+      if(!o.length){tb.innerHTML=`<p class="src">Quelle: ${def.src}</p><div class="flash"><div class="term">Alle ${def.deck.length} Karten gewusst ✔</div></div><button type="button" data-a="restart">Stapel neu starten</button>`;tb.querySelector('[data-a="restart"]').onclick=()=>{def.deck.forEach((_,i)=>delete S.fl[def.id+'-'+i]);save();idx=0;draw()};done();return}
+      if(!o.includes(idx))idx=o[0];const [t,d]=def.deck[idx];
+      tb.innerHTML=`<p class="src">Quelle: ${def.src}</p><p>${o.length} von ${def.deck.length} Karten offen. Erst selbst erklären, dann umdrehen.</p>
+       <div class="flash">${back?`<small>${t}</small><div>${d}</div>`:`<small>Begriff</small><div class="term">${t}</div>`}</div>
+       <div class="inrow">${back?'<button class="pri" type="button" data-a="ok">Wusste ich ✓</button><button type="button" data-a="no">Nochmal üben</button>':'<button class="pri" type="button" data-a="flip">Umdrehen</button>'}</div>`;
+      const q=s=>tb.querySelector(`[data-a="${s}"]`);
+      if(q('flip'))q('flip').onclick=()=>{back=true;draw()};
+      if(q('ok'))q('ok').onclick=()=>{S.fl[def.id+'-'+idx]=1;save();next();draw()};
+      if(q('no'))q('no').onclick=()=>{next();draw()};
+      done()};
+    draw();
   }
-  if(p.t==='match'){
-    let n=0,empty=0; p.items.forEach((it,j)=>{const s=document.getElementById(pid+'-s'+j);s.classList.remove('right','wrong');if(s.value===''){empty++;return}const r=+s.value===it[1];if(r)n++;s.classList.add(r?'right':'wrong')});
-    good=n===p.items.length; msg=good?'Alles richtig!':(empty?`${n} richtig, ${empty} noch offen.`:`${n} von ${p.items.length} richtig.`);
-  }
-  if(p.t==='num'){
-    const inp=document.getElementById(pid+'-n'),v=parseNum(inp.value); inp.classList.remove('right','wrong');
-    if(isNaN(v)){fb.className='fb bad';fb.textContent='Bitte eine Zahl eingeben.';return}
-    good=Math.abs(v-p.a)<=p.tol+1e-9; inp.classList.add(good?'right':'wrong');
-    msg=good?'Richtig!':(Math.abs(v-p.a)<=Math.max(.5,Math.abs(p.a)*.01)?'Knapp daneben – prüfe das Runden.':'Stimmt noch nicht.');
-  }
-  if(p.t==='ratio'){
-    const a=parseNum(document.getElementById(pid+'-a').value),b=parseNum(document.getElementById(pid+'-b').value);
-    ['a','b'].forEach(x=>document.getElementById(pid+'-'+x).classList.remove('right','wrong'));
-    if(isNaN(a)||isNaN(b)||b===0){fb.className='fb bad';fb.textContent='Bitte beide Seiten ausfüllen.';return}
-    good=Math.abs(a*p.a[1]-b*p.a[0])<1e-9;
-    ['a','b'].forEach(x=>document.getElementById(pid+'-'+x).classList.add(good?'right':'wrong'));
-    msg=good?(a===p.a[0]&&b===p.a[1]?'Richtig!':`Richtig – gekürzt: ${p.a[0]} : ${p.a[1]}`):'Stimmt noch nicht.';
-  }
-  fb.className='fb '+(good?'good':'bad'); fb.textContent=msg;
-  if(good){markOk(pid);document.getElementById(pid+'-sol').hidden=false}
-}
-
-/* ---------- Schwedenrätsel ---------- */
-let wsSel=null;
-function wsHTML(){
-  return `<p>Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben eines Begriffs: waagerecht, senkrecht, diagonal, auch rückwärts. Laut Blatt sind es 22 Begriffe, 20 davon sind hier hinterlegt.</p>
-  <div class="wsw"><div class="ws" id="ws">${GRID.map((row,r)=>row.map((ch,c)=>`<button data-r="${r}" data-c="${c}" aria-label="${ch}, Zeile ${r+1}, Spalte ${c+1}">${ch}</button>`).join('')).join('')}</div></div>
-  <div class="fb" id="wsfb"></div><div class="found" id="wsfound"></div>
-  <div class="actions"><button class="btn light" data-act="wsshow">Alle Begriffe anzeigen</button><button class="btn light" data-act="wsreset">Zurücksetzen</button></div>
-  <p>Danach: Kannst du jeden Begriff erklären? Prüf dich mit den Karteikarten.</p>`;
 }
 function wsLine(r1,c1,r2,c2){const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),n=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1)))return null;const cells=[];for(let k=0;k<=n;k++)cells.push([r1+dr*k,c1+dc*k]);return cells}
 function wsFind(w){const D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];for(let r=0;r<GRID.length;r++)for(let c=0;c<GRID[0].length;c++)for(const[dr,dc]of D){let ok=true;for(let k=0;k<w.length;k++){const rr=r+dr*k,cc=c+dc*k;if(!GRID[rr]||GRID[rr][cc]!==w[k]){ok=false;break}}if(ok)return[...w].map((_,k)=>[r+dr*k,c+dc*k])}return[]}
-function wsPaint(showAll){
-  const ws=document.getElementById('ws'); if(!ws) return;
-  ws.querySelectorAll('button').forEach(b=>b.classList.remove('f','sel'));
-  WORDS.forEach(w=>{if(S['ws-'+w]) wsFind(w).forEach(([r,c])=>ws.querySelector(`[data-r="${r}"][data-c="${c}"]`).classList.add('f'))});
-  if(wsSel) ws.querySelector(`[data-r="${wsSel[0]}"][data-c="${wsSel[1]}"]`).classList.add('sel');
-  const f=WORDS.filter(w=>S['ws-'+w]);
-  document.getElementById('wsfound').innerHTML=`<b>${f.length} von ${WORDS.length} gefunden</b>`+WORDS.filter(w=>S['ws-'+w]||showAll).map(w=>`<span class="${S['ws-'+w]?'':'miss'}">${w}</span>`).join('');
-  const k=ALL.find(x=>x.game==='ws'); if(k) updateStatus(k);
-}
 
-/* ---------- Karteikarten ---------- */
-const FL={};
-function flashHTML(k){
-  const st=FL[k.id]||(FL[k.id]={idx:0,back:false});
-  const open=k.deck.map((_,i)=>i).filter(i=>!S[k.id+'-'+i]);
-  if(!open.length) return `<div class="flash"><div class="term">Alle ${k.deck.length} Karten gewusst ✓</div></div><div class="actions"><button class="btn light" data-act="flashreset" data-card="${k.id}">Stapel neu starten</button></div>`;
-  if(!open.includes(st.idx)) st.idx=open[0];
-  const [t,d]=k.deck[st.idx];
-  return `<p>${open.length} von ${k.deck.length} Karten offen. Erst selbst erklären, dann umdrehen.</p>
-   <div class="flash">${st.back?`<small>${t}</small><div class="def">${d}</div>`:`<small>Begriff</small><div class="term">${t}</div>`}</div>
-   <div class="actions">${st.back?`<button class="btn" data-act="flashok" data-card="${k.id}">Wusste ich ✓</button><button class="btn light" data-act="flashno" data-card="${k.id}">Nochmal üben</button>`:`<button class="btn" data-act="flip" data-card="${k.id}">Umdrehen</button>`}</div>`;
+/* ---------- Seiten ---------- */
+const PAGES=[{id:'start',nav:'Überblick'},{id:'fort',nav:'Fortschritt'},...MODS.map(m=>({id:m.id,nav:NAVNAME[m.title]||m.title,mod:m})),{id:'mix',nav:'Mini-Klassenarbeit'},{id:'merk',nav:'Merkblatt'}];
+function initNav(){
+  const nav=document.getElementById('nav');
+  nav.innerHTML=`<a class="brand" href="#start" aria-label="Zum Überblick"><img src="${LOGO}" alt="Sparbank AG"></a><div class="ttl">Wertpapiere<small>LF 8 · Klassenarbeit · Brecht</small></div>`+
+    PAGES.map(p=>`<a href="#${p.id}" data-id="${p.id}"><span>${p.nav}</span><span class="pg"></span></a>`).join('');
+  updateNav();
 }
-function flashNext(k){const st=FL[k.id],open=k.deck.map((_,i)=>i).filter(i=>!S[k.id+'-'+i]);st.back=false;st.idx=open.find(i=>i>st.idx)??open[0]??0}
-function renderFlash(k){document.getElementById('fl-'+k.id).innerHTML=flashHTML(k);updateStatus(k)}
-
-/* ---------- Ereignisse ---------- */
-let resetArmed=false,lit=null;
-document.addEventListener('click',e=>{
-  if(lit){lit.classList.remove('flash-on');lit=null}
-  if(e.target.closest('#menuBtn')){const i=document.getElementById('info');i.hidden=!i.hidden;e.target.closest('#menuBtn').setAttribute('aria-expanded',!i.hidden);return}
-  const ch=e.target.closest('.chip[data-f]'); if(ch){filter=ch.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===ch));renderBoard();return}
-  if(e.target.closest('#resetBtn')){const b=e.target.closest('#resetBtn');if(!resetArmed){resetArmed=true;b.textContent='Wirklich alles zurücksetzen? Nochmal tippen';return}S={};save();resetArmed=false;b.textContent='Fortschritt zurücksetzen';renderBoard();return}
-  if(e.target.closest('#openNext')){
-    let k=ALL.find(x=>isEx(x)&&!cardProgress(x).done); if(!k) return;
-    if(filter==='learn'){filter='all';document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));renderBoard()}
-    const el=document.getElementById('card-'+k.id); el.scrollIntoView({block:'start',inline:'center'}); el.classList.add('flash-on'); setTimeout(()=>{lit=el},0); return;
-  }
-  const wsb=e.target.closest('#ws button'); if(wsb){wsClick(+wsb.dataset.r,+wsb.dataset.c);return}
-  const a=e.target.closest('[data-act]'); if(!a) return;
-  const act=a.dataset.act,pid=a.dataset.pid,k=a.dataset.card?byId(a.dataset.card):null;
-  if(act==='check') check(pid);
-  if(act==='showsol'){document.getElementById(pid+'-sol').hidden=false;const s=document.getElementById(pid+'-self');if(s&&!S[pid])s.hidden=false}
-  if(act==='selfok'){markOk(pid);a.hidden=true;const fb=document.getElementById(pid+'-fb');fb.className='fb good';fb.textContent='Gelöst ✓'}
-  if(act==='read'){S[k.id]=S[k.id]?0:1;save();a.classList.toggle('on',!!S[k.id]);a.setAttribute('aria-pressed',!!S[k.id]);a.textContent=S[k.id]?'✓ gelesen':'gelesen?'}
-  if(act==='flip'){FL[k.id].back=true;renderFlash(k)}
-  if(act==='flashok'){S[k.id+'-'+FL[k.id].idx]=1;save();flashNext(k);renderFlash(k)}
-  if(act==='flashno'){flashNext(k);renderFlash(k)}
-  if(act==='flashreset'){k.deck.forEach((_,i)=>delete S[k.id+'-'+i]);save();FL[k.id]={idx:0,back:false};renderFlash(k)}
-  if(act==='wsshow') wsPaint(true);
-  if(act==='wsreset'){WORDS.forEach(w=>delete S['ws-'+w]);save();wsSel=null;wsPaint()}
-});
-function wsClick(r,c){
-  const fb=document.getElementById('wsfb');
-  if(!wsSel){wsSel=[r,c];wsPaint();fb.textContent='';return}
-  const line=wsLine(wsSel[0],wsSel[1],r,c); wsSel=null;
-  if(line&&line.length>1){const w=line.map(([y,x])=>GRID[y][x]).join(''),rw=[...w].reverse().join('');const hit=WORDS.find(x=>x===w||x===rw);
-    if(hit&&!S['ws-'+hit]){S['ws-'+hit]=1;save();fb.className='fb good';fb.textContent='Gefunden: '+hit}
-    else if(hit){fb.className='fb good';fb.textContent=hit+' hattest du schon.'}
-    else{fb.className='fb bad';fb.textContent=w+' ist keiner der gesuchten Begriffe.'}}
-  else{fb.className='fb bad';fb.textContent='Nur gerade Linien: waagerecht, senkrecht oder diagonal.'}
-  wsPaint();
+function updateNav(){
+  document.querySelectorAll('nav.side a[data-id]').forEach(a=>{const p=PAGES.find(x=>x.id===a.dataset.id);if(p.mod){const c=counts(p.mod);a.querySelector('.pg').textContent=c.done+'/'+c.tot}});
+  const hp=document.getElementById('hdr-prog');if(hp)hp.innerHTML=progHTML();
 }
-document.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(c){S[c.dataset.chk]=c.checked?1:0;save();updateStatus(byId(c.dataset.chk.replace(/-c\d+$/,'')))}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.part input')){e.preventDefault();check(e.target.closest('.part').id)}});
-renderBoard();
+function progHTML(){const d=TASKS.filter(t=>S.prog[t.id]).length;return `<b>${d} von ${TASKS.length}</b> Aufgaben gelöst<div class="bar" style="margin-top:6px"><i style="width:${TASKS.length?d/TASKS.length*100:0}%"></i></div>`}
+const hero=(t,s,logo)=>h(`<div class="hero"><div><h2>${t}</h2><p>${s||''}</p></div>${logo?`<img class="hero-logo" src="${LOGO}" alt="Sparbank AG">`:''}</div>`);
+const sec=t=>h(`<div class="sec">${t}</div>`);
+let mixTimer=null;
+function show(){
+  const id=(location.hash||'#start').slice(1),page=PAGES.find(p=>p.id===id)||PAGES[0],main=document.getElementById('main');
+  clearInterval(mixTimer); main.innerHTML='';
+  document.querySelectorAll('nav.side a[data-id]').forEach(a=>{const on=a.dataset.id===page.id;a.classList.toggle('act',on);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  const act=document.querySelector('nav.side a.act');if(act&&window.matchMedia('(max-width:900px)').matches)act.scrollIntoView({block:'nearest',inline:'center'});
+  ({start:pStart,fort:pFort,mix:pMix,merk:pMerk}[page.id]||pMod)(main,page.mod);
+  window.scrollTo(0,0);
+}
+function pMod(main,m){
+  main.appendChild(hero(m.title,m.sub));
+  if(m.learn.length){main.appendChild(sec('Lernen &amp; Merken'));m.learn.forEach((k,i)=>main.appendChild(h(`<div class="card"><h3>${i+1} · ${k.title}</h3>${k.src?`<p class="src">Quelle: ${k.src}</p>`:''}${k.body}</div>`)))}
+  main.appendChild(sec(m.id==='spiele'?'Spielen &amp; Wiederholen':'Aufgaben zum Üben'));
+  m.tasks.forEach(t=>main.appendChild(buildTask(t)));
+}
+function pStart(main){
+  main.appendChild(hero('Wertpapiere · Lernfeld 8','Vorbereitung auf die Klassenarbeit bei Herrn Brecht · Sparbank AG',true));
+  main.appendChild(h(`<div class="card"><p>Diese Seite bereitet dich auf die Klassenarbeit im <b>Lernfeld 8 „Kunden über die Anlage in Finanzinstrumenten beraten“</b> vor. Jedes Thema hat einen Lernteil mit den Inhalten der Arbeitsblätter und Übungsaufgaben mit sofortiger Rückmeldung. Dazu kommen Prüfungsaufgaben aus dem Musterbuch und Zufallsaufgaben mit neuen Zahlen („↻ Neue Zahlen“).</p><div id="hdr-prog" style="margin-top:12px">${progHTML()}</div><p style="margin-top:12px"><a href="#fort"><b>→ Zum Fortschrittsplan</b></a> (was ist geschafft, was fehlt noch?)</p></div>`));
+  main.appendChild(sec('Themen der Klassenarbeit'));
+  const g=h('<div class="grid2"></div>');
+  MODS.forEach(m=>{const c=counts(m);g.appendChild(h(`<a class="card tile" href="#${m.id}"><h3>${m.title}</h3><p>${m.sub}</p><div class="bar" style="margin:10px 0 6px"><i style="width:${c.tot?c.done/c.tot*100:0}%"></i></div><span class="muted" style="font-size:14px">${c.done} von ${c.tot} Aufgaben gelöst</span></a>`))});
+  main.appendChild(g);
+  main.appendChild(h(`<div class="card" style="margin-top:16px"><h3>So arbeitest du am besten</h3><ol><li>Lernteil lesen und die Merke-Kästen einprägen.</li><li>Aufgaben selbst lösen, erst dann „Prüfen“. Rechenwege mit dem Taschenrechner nachvollziehen.</li><li>Zufallsaufgaben mehrmals mit „↻ Neue Zahlen“ wiederholen, bis die Rechnung sitzt.</li><li>Zum Schluss eine Mini-Klassenarbeit schreiben und den Fortschrittsplan ansehen.</li></ol><p class="muted" style="font-size:14px">Zahlen kannst du deutsch eingeben: 1.234,56 oder 1234,56. Dein Stand wird in diesem Browser gespeichert.</p></div>`));
+}
+function pFort(main){
+  main.appendChild(hero('Mein Fortschrittsplan','Was ist geschafft, was sollte noch geübt werden?'));
+  const d=TASKS.filter(t=>S.prog[t.id]).length,att=Object.values(S.stat).reduce((s,x)=>s+x.a,0),pc=TASKS.length?Math.round(d/TASKS.length*100):0;
+  main.appendChild(h(`<div class="card"><div class="kpis"><div class="kpi">Gelöste Aufgaben<b>${d} von ${TASKS.length}</b></div><div class="kpi">Gesamtfortschritt<b>${pc} %</b></div><div class="kpi">Prüfversuche<b>${att}</b></div></div><div class="bar big"><i style="width:${pc}%"></i></div><p class="muted" style="font-size:14px">Eine Aufgabe zählt als gelöst, sobald sie einmal vollständig richtig geprüft wurde. Textaufgaben hakst du nach der Musterlösung selbst ab. Der Stand wird in diesem Browser gespeichert.</p></div>`));
+  main.appendChild(sec('Stand je Thema'));
+  const st=c=>c.done===0?'<span class="pill st0">nicht begonnen</span>':c.done<c.tot?'<span class="pill st1">angefangen</span>':'<span class="pill st2">fertig</span>';
+  main.appendChild(h(`<div class="card"><div class="tw"><table class="tbl"><thead><tr><th>Thema</th><th>Gelöst</th><th>Fortschritt</th><th>Status</th></tr></thead><tbody>${MODS.map(m=>{const c=counts(m);return `<tr><td><a href="#${m.id}">${m.title}</a></td><td class="num">${c.done} / ${c.tot}</td><td style="min-width:120px"><div class="bar" style="margin-top:8px"><i style="width:${c.tot?c.done/c.tot*100:0}%"></i></div></td><td>${st(c)}</td></tr>`}).join('')}</tbody></table></div></div>`));
+  main.appendChild(sec('Das solltest du als Nächstes üben'));
+  const hard=TASKS.filter(t=>!S.prog[t.id]&&S.stat[t.id]&&S.stat[t.id].w>=2);
+  const notStarted=MODS.filter(m=>counts(m).done===0),started=MODS.filter(m=>{const c=counts(m);return c.done>0&&c.done<c.tot});
+  const li=(m)=>`<li><a href="#${m.id}">${m.title}</a> – ${counts(m).tot-counts(m).done} Aufgaben offen</li>`;
+  let html='';
+  if(hard.length) html+=`<h4>Mehrmals falsch geprüft</h4><ul>${hard.map(t=>{const m=MODS.find(x=>x.tasks.includes(t));return `<li><a href="#${m.id}">${t.title}</a> (${m.title}, ${S.stat[t.id].w}× falsch)</li>`}).join('')}</ul>`;
+  if(started.length) html+=`<h4>Angefangen</h4><ul>${started.map(li).join('')}</ul>`;
+  if(notStarted.length) html+=`<h4>Noch nicht angefasst</h4><ul>${notStarted.map(li).join('')}</ul>`;
+  if(!html) html='<p><b>Alles gelöst!</b> Wiederhole zur Sicherheit die Zufallsaufgaben mit „↻ Neue Zahlen“ und schreib eine Mini-Klassenarbeit.</p>';
+  main.appendChild(h(`<div class="card">${html}</div>`));
+  main.appendChild(sec('Klausur-Check'));
+  main.appendChild(h(`<div class="card"><p>Hake ab, was du sicher kannst.</p>${CHECKLIST.map((t,i)=>`<label class="check"><input type="checkbox" data-c="${i}" ${S.chk[i]?'checked':''}><span>${t}</span></label>`).join('')}</div>`));
+  main.querySelectorAll('[data-c]').forEach(c=>c.onchange=()=>{S.chk[c.dataset.c]=c.checked?1:0;save()});
+  const rb=h('<div class="card"><button type="button" id="resetBtn">Fortschritt zurücksetzen</button> <span class="muted" style="font-size:14px" id="resetHint"></span></div>');
+  let armed=false;rb.querySelector('#resetBtn').onclick=e=>{if(!armed){armed=true;e.target.textContent='Ja, wirklich alles löschen';rb.querySelector('#resetHint').textContent='Löscht gelöste Aufgaben, Versuche, Rätsel und Karteikarten in diesem Browser.';return}S={prog:{},stat:{},chk:{},ws:{},fl:{}};save();updateNav();show()};
+  main.appendChild(rb);
+}
+function pMix(main){
+  main.appendChild(hero('Mini-Klassenarbeit','Gemischte Aufgaben aus allen Themen · mit Auswertung'));
+  const box=h(`<div class="card"><p>Du bekommst zufällig ausgewählte Aufgaben aus allen Themen, teils mit neuen Zahlen. Bearbeite alles nur mit Taschenrechner und klick dann auf „Auswerten“. Textaufgaben sind hier nicht dabei.</p><div class="mix-top"><label for="mx-n">Anzahl Aufgaben<select id="mx-n"><option>6</option><option selected>8</option><option>10</option></select></label><button class="pri" type="button" id="mx-go">Mini-Klassenarbeit starten</button><span class="score" id="mx-t" style="font-size:16px"></span></div></div>`);
+  const area=h('<div></div>');main.append(box,area);
+  box.querySelector('#mx-go').onclick=()=>{
+    area.innerHTML='';clearInterval(mixTimer);
+    const n=+box.querySelector('#mx-n').value;
+    const pool=MODS.map(m=>m.tasks.filter(t=>!t.game&&(t.gen||(t.parts||[]).some(isAuto)))).filter(a=>a.length);
+    let sel=shuffle(pool.map(a=>pick(a)));
+    const rest=shuffle(pool.flat().filter(t=>!sel.includes(t)));
+    while(sel.length<n&&rest.length)sel.push(rest.pop());
+    sel=shuffle(sel.slice(0,n));
+    const cards=sel.map((d,i)=>{const c=buildTask(d,{exam:true,idx:i+1});area.appendChild(c);return c});
+    const bar=h('<div class="card"><button class="pri" type="button" id="mx-ev">Auswerten</button><div id="mx-res" class="score" style="margin-top:10px" role="status"></div></div>');
+    area.appendChild(bar);const t0=Date.now();
+    mixTimer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);box.querySelector('#mx-t').textContent=`⏱ ${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`},1000);
+    bar.querySelector('#mx-ev').onclick=()=>{
+      clearInterval(mixTimer);let ok=0,tot=0;cards.forEach(c=>{const r=c._check();ok+=r.ok;tot+=r.tot;c._showSol()});
+      const p=tot?100*ok/tot:0,note=Math.max(1,Math.min(6,Math.round((6-5*p/100)*10)/10));
+      bar.querySelector('#mx-res').innerHTML=`${ok} von ${tot} Punkten (${p.toFixed(0)} %) · Note ${note.toFixed(1).replace('.',',')}<div style="font-size:13px;font-weight:400;color:var(--muted)">Linearer Notenschlüssel: 100 % = 1,0 · 50 % = 3,5 · 0 % = 6,0. Die Lösungen stehen jetzt unter jeder Aufgabe.</div>`;
+      bar.scrollIntoView({block:'center'});
+    };
+  };
+}
+function pMerk(main){
+  main.appendChild(hero('Merkblatt zum Ausdrucken','Alle wichtigen Regeln auf einen Blick'));
+  main.appendChild(h(`<div><div class="card"><h3>Aktie</h3><ul><li>Teilhaberpapier: Aktionär = Miteigentümer am gezeichneten Kapital (mind. 50.000 €), Eigenkapital der AG.</li><li>Rechte: Dividende (§ 58 IV), Teilnahme HV (§ 118), Stimmrecht (§ 134), Auskunft (§ 131), Bezugsrecht (§ 186), Liquidationserlös (§ 271).</li><li>Arten: Nennbetrags-/Stückaktie · Inhaber-/Namens-/vinkulierte Namensaktie · Stamm-/Vorzugsaktie · alte/junge Aktie · Belegschaftsaktie. Aktienregister führt die AG.</li><li>Kursfaktoren: Kapitalmarkt, Daten der AG, Volkswirtschaft, Politik, Markttechnik, Psychologie.</li></ul></div>
+  <div class="card"><h3>Kapitalerhöhung gegen Einlagen</h3><ul><li>Ablauf: HV-Beschluss ¾-Mehrheit (§ 182) → Satzung ändern → Anmeldung Handelsregister (§ 184) → junge Aktien ausgeben → Einzahlung (Nennwert → gez. Kapital, Agio → Kapitalrücklage).</li><li>BV = altes GK : Erhöhung (a : n).</li><li>Mittelkurs = (a·Ka + n·Kn) / (a + n).</li><li>BR = (Ka − (Kn + Dividendennachteil)) / (a/n + 1). Nachteil = Dividende × Monate ohne Anspruch / 12.</li><li>Kurs ex BR = Kurs alt − BR-Notiz.</li><li>Möglichkeiten: beziehen (Stimmrecht bleibt) · BR verkaufen (Stimmrecht sinkt) · Operation blanche (kein eigenes Geld) · BR zukaufen.</li></ul></div>
+  <div class="card"><h3>Anleihen</h3><ul><li>Gläubigerpapier: Emittent = Schuldner, Käufer = Gläubiger. Rechte: Zins + Rückzahlung.</li><li>Emittenten: Bund (Schatzanweisung 2 J., Obligation 5 J., Anleihe 10/30 J., Stückelung 0,01 €), Unternehmen, Banken (Pfandbriefe: Hypotheken-/Öffentliche, gedeckt).</li><li>Festzins · Floater (Referenzzins + Spread, kaum Kursrisiko) · Zero Bond (Ertrag = Kursdifferenz).</li><li>pari = 100 % · über pari = Agio · unter pari = Disagio. Laufzeit kurz ≤ 4, mittel 4–8, lang > 8 Jahre.</li><li>Sammelurkunde bei Clearstream, Girosammelverwahrung.</li></ul></div>
+  <div class="card"><h3>Risiken & Magisches Dreieck</h3><ul><li>Bonitätsrisiko: schlechteres Rating → höhere Rendite, niedrigerer Kurs.</li><li>Zinsänderungsrisiko: Marktzins ↑ → Kurs ↓ (und umgekehrt).</li><li>Währungsrisiko bei Fremdwährungsanleihen.</li><li>Liquidität · Sicherheit · Rentabilität: Aktien = hohe Rentabilitätschance, geringe Sicherheit; Anleihen = hohe Sicherheit (gutes Rating), eher niedrige Rendite. Beide börsentäglich liquide.</li></ul></div>
+  <div class="card"><h3>Rendite einer Anleihe</h3><ol><li>Zinsertrag p.a. = Nennwert × Zinssatz.</li><li>Kaufpreis = Kurswert + Provision (0,5 % vom höheren Wert aus Kurswert/Nennwert) + Courtage (0,75 ‰ vom Nennwert) + Börsenplatzgebühr. Verkaufserlös = Kurswert − dieselben Gebühren.</li><li>Gewinn/Verlust = Erlös − Kaufpreis − Depotgebühr.</li><li>Tage nach 30/360.</li><li>Gewinn/Verlust × 360 / Tage.</li><li>Jahresertrag = Zins p.a. ± Schritt 5; Rendite = Jahresertrag × 100 / Kaufpreis.</li></ol></div></div>`));
+}
+window.addEventListener('hashchange',show);
+initNav();show();
 </script>
 
 </body>
