@@ -17,11 +17,14 @@ Lern-App im Sparbank-Stil der LF-7-Vorlage aus TaskCards: Seitenleiste, Themense
 - [ ] Die 2 fehlenden Begriffe im Schwedenrätsel finden
 
 ## ✔️ Erledigt
+- 07.12.2026 – Quellen bei allen Karten als Dateiname + Seite (eigene Übungen als „Eigene Übung zu …“ gekennzeichnet)
+- 07.12.2026 – Paragrafen-Aufgabe ersetzt durch „Welches Recht nutzt der Aktionär?“ (Situationen), § aus Lernkarten, Merkblatt und Karteikarten entfernt
 - 07.12.2026 – Umbau auf Sparbank-Stil (Vorlage: „Rechnungswesen LF 7 – Klassenarbeitsvorbereitung“ aus TaskCards), neu: Zufallsaufgaben Bezugsrecht/Rendite/Kursrichtung, Fortschrittsplan, Mini-Klassenarbeit, Merkblatt
 - 07.12.2026 – Design an echtes TaskCards-Board angepasst (Inhalt auf den Karten statt Popup), Repo öffentlich + GitHub Pages
 - 07.12.2026 – Board gebaut (Aktien, Kapitalerhöhung, Anleihen, Risiken, Rendite, Spiele), Musterbuch S. 13/25/29 eingearbeitet
 
 ## 🧭 Entscheidungen
+- 07.12.2026 – Paragrafen müssen für die KA nicht gekonnt werden (Miko). Keine Aufgaben, die Paragrafen abfragen; § höchstens als Randinfo.
 - 07.12.2026 – Ein einzelnes HTML ohne Bibliotheken, damit es überall läuft (Artifact, GitHub, lokal).
 - 07.12.2026 – Repo unter 4rc9cj8c88-design, nicht unter Brüll GmbH/Lumio.
 - 07.12.2026 – Repo öffentlich, weil GitHub Pages im kostenlosen Tarif nur mit öffentlichen Repos geht. Musterbuch-Aufgaben bleiben trotzdem drin (Miko: „ist mir egal“). Seite hat noindex.
