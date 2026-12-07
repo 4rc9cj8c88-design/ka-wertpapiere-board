@@ -17,6 +17,7 @@ Lern-App im Sparbank-Stil der LF-7-Vorlage aus TaskCards: Seitenleiste, Themense
 - [ ] Die 2 fehlenden Begriffe im Schwedenrätsel finden
 
 ## ✔️ Erledigt
+- 07.12.2026 – Warm-up „ABC der Aktiengesellschaften“ entfernt (Miko: nicht KA-relevant)
 - 07.12.2026 – Quellen bei allen Karten als Dateiname + Seite (eigene Übungen als „Eigene Übung zu …“ gekennzeichnet)
 - 07.12.2026 – Paragrafen-Aufgabe ersetzt durch „Welches Recht nutzt der Aktionär?“ (Situationen), § aus Lernkarten, Merkblatt und Karteikarten entfernt
 - 07.12.2026 – Umbau auf Sparbank-Stil (Vorlage: „Rechnungswesen LF 7 – Klassenarbeitsvorbereitung“ aus TaskCards), neu: Zufallsaufgaben Bezugsrecht/Rendite/Kursrichtung, Fortschrittsplan, Mini-Klassenarbeit, Merkblatt
