@@ -11,161 +11,206 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@500&display=swap">
 <style>
-/* Layout: TaskCards-Pinnwand – Verlaufshintergrund, Spalten nebeneinander (horizontal scrollbar), weiße Karten, Karte öffnet sich groß */
+/* Layout: TaskCards-Pinnwand – lila Fläche, oben App-Leiste, Spalten mit weißem Kopf, Inhalt direkt auf farbigen Karten */
 :root{
-  --grad-a:#1f5cb4; --grad-b:#5d36c2;
-  --card:#ffffff; --ink:#1d2433; --muted:#5b6478; --line:#e2e6ef; --soft:#f3f5fa;
-  --learn:#1b6fd1; --ex:#2b8a3e; --exam:#b86e00; --game:#7b3fc4;
+  --board:#8c3cdd; --board-dark:#6a22b5; --bar:#eeeeee;
+  --navy:#174482; --blue:#3ca7dd; --orange:#e4a667; --green:#4fae5a; --white:#ffffff;
+  --ink:#1d2433; --muted:#5b6478; --line:#dfe4ee; --soft:#f2f5fa;
   --ok:#2b8a3e; --bad:#c62828;
-  --font:"Roboto",-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+  --shadow:0 1px 3px rgba(0,0,0,.2),0 1px 1px rgba(0,0,0,.14),0 2px 1px -1px rgba(0,0,0,.12);
+  --font:"Roboto",-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
   --mono:"Roboto Mono",ui-monospace,Menlo,monospace;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{background:var(--grad-b)}
-body{margin:0;min-height:100vh;font-family:var(--font);color:var(--ink);
-  background:linear-gradient(135deg,var(--grad-a) 0%,var(--grad-b) 100%) fixed;
-  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 24px}
+html{background:var(--board)}
+body{margin:0;min-height:100vh;font-family:var(--font);font-size:14px;line-height:1.5;color:var(--ink);background:var(--board);
+  padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));padding-block:0 28px}
 button,select,input,textarea{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid #ffd54f;outline-offset:2px}
 
-/* Kopf */
-.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;padding-block:20px 14px;color:#fff}
-.top h1{margin:0;font-size:1.6rem;font-weight:700;letter-spacing:.2px;text-wrap:balance}
-.top p{margin:4px 0 0;opacity:.85;font-size:.95rem}
-.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chip{border:0;border-radius:18px;padding:7px 14px;background:rgba(255,255,255,.16);color:#fff;font-weight:500;font-size:.9rem}
-.chip[aria-pressed="true"]{background:#fff;color:var(--grad-b)}
-.progress{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.18);border-radius:18px;padding:6px 12px;font-size:.88rem;font-variant-numeric:tabular-nums}
-.bar{width:110px;height:7px;border-radius:4px;background:rgba(255,255,255,.25);overflow:hidden}
-.bar i{display:block;height:100%;background:#7ee08f;width:0}
+/* App-Leiste */
+.topbar{display:flex;align-items:center;gap:10px;min-height:56px;color:var(--bar)}
+.iconbtn{background:none;border:0;color:#fff;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}
+.iconbtn:hover{background:rgba(255,255,255,.14)}
+.topbar h1{margin:0;font-size:24px;font-weight:400;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{font-size:13px;font-variant-numeric:tabular-nums;background:rgba(0,0,0,.18);border-radius:16px;padding:5px 12px;white-space:nowrap}
+.info{background:var(--board-dark);color:var(--bar);border-radius:0 0 28px 28px;box-shadow:0 11px 15px -7px rgba(0,0,0,.2),0 24px 38px 3px rgba(0,0,0,.14);padding:14px 20px 22px;margin:0 0 8px;display:flex;flex-direction:column;gap:12px}
+.info h2{margin:0;font-size:25px;font-weight:700;color:#fff}
+.info p{margin:0;max-width:70ch}
+.legend,.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.legend i{width:16px;height:16px;border-radius:5px;display:inline-block;box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.chip{border:0;border-radius:16px;padding:6px 14px;background:rgba(255,255,255,.16);color:#fff;font-weight:500;font-size:13px}
+.chip[aria-pressed="true"]{background:#fff;color:var(--board-dark)}
+.chip.warn{background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
 
 /* Pinnwand */
-.board{display:flex;gap:14px;align-items:flex-start;overflow-x:auto;padding-bottom:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
-.col{flex:0 0 300px;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px;min-width:0}
-.colhead{color:#fff;padding:4px 2px 2px}
-.colhead h2{margin:0;font-size:1.05rem;font-weight:700}
-.colhead span{font-size:.8rem;opacity:.8}
-.card{display:block;width:100%;text-align:left;border:0;padding:0;background:var(--card);color:var(--ink);border-radius:6px;box-shadow:0 1px 3px rgba(20,20,60,.25);overflow:hidden}
-.card:hover{box-shadow:0 3px 10px rgba(20,20,60,.35)}
-.card .band{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;color:#fff;font-size:.72rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase}
-.k-learn .band{background:var(--learn)} .k-ex .band{background:var(--ex)} .k-exam .band{background:var(--exam)} .k-game .band{background:var(--game)}
-.card .inner{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}
-.card h3{margin:0;font-size:1rem;font-weight:700;line-height:1.3}
-.card p{margin:0;color:var(--muted);font-size:.86rem;line-height:1.4}
-.card .meta{display:flex;justify-content:space-between;align-items:center;font-size:.78rem;color:var(--muted);padding-top:4px;border-top:1px solid var(--line);margin-top:4px;font-variant-numeric:tabular-nums}
-.st{border-radius:10px;padding:2px 8px;background:var(--soft);font-weight:500}
-.st.done{background:#e3f4e6;color:var(--ok)}
-.st.part{background:#fff4dc;color:#8a5a00}
-.card.done{opacity:.92}
-.card.done h3::after{content:" ✓";color:var(--ok)}
+.board{display:flex;align-items:flex-start;overflow-x:auto;padding-top:10px;padding-bottom:16px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.list{flex:0 0 350px;padding:0 7px;display:flex;flex-direction:column;gap:14px;min-width:0;scroll-snap-align:start}
+.list.wide{flex-basis:520px}
+.lhead{background:#fff;border-radius:14px;box-shadow:var(--shadow);padding:9px 14px;text-align:center;color:var(--navy)}
+.lhead h2{margin:0;font-size:20px;font-weight:700;line-height:1.3}
+.lhead span{display:block;font-size:12px;color:var(--muted);margin-top:1px}
 
-/* Detailansicht */
-.overlay{position:fixed;inset:0;background:rgba(15,15,40,.55);z-index:20;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;
-  padding:calc(24px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px))}
-.sheet{background:var(--card);border-radius:8px;width:100%;max-width:780px;box-shadow:0 10px 40px rgba(0,0,0,.35);overflow:hidden}
-.sheet .band{padding:10px 18px;color:#fff;font-size:.75rem;font-weight:700;letter-spacing:.8px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sheet .band button{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:16px;padding:4px 12px;font-weight:700;letter-spacing:0;text-transform:none;font-size:.85rem}
-.sheet.k-learn .band{background:var(--learn)} .sheet.k-ex .band{background:var(--ex)} .sheet.k-exam .band{background:var(--exam)} .sheet.k-game .band{background:var(--game)}
-.content{padding:18px 22px 22px;font-size:1rem;line-height:1.55}
-.content h2{margin:0 0 4px;font-size:1.4rem;line-height:1.25;text-wrap:balance}
-.content .src{color:var(--muted);font-size:.82rem;margin:0 0 14px}
-.content h4{margin:18px 0 6px;font-size:1rem}
-.content p{margin:8px 0}
-.content ul,.content ol{margin:6px 0;padding-left:22px}
-.content li{margin:3px 0}
-.tbl{overflow-x:auto;margin:10px 0}
-.tbl table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:420px}
-.tbl th,.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-.tbl th{background:var(--soft)}
+.card{border-radius:14px;box-shadow:var(--shadow);padding:6px 10px 4px;min-width:0}
+.card.c-learn{background:var(--blue);color:#fff}
+.card.c-exam{background:var(--orange);color:#fff}
+.card.c-game{background:var(--green);color:#fff}
+.card.c-ex{background:var(--white);color:var(--navy)}
+.card.flash-on{box-shadow:0 0 0 4px #ffd54f,var(--shadow)}
+.ch h3{margin:2px 0 0;font-size:20px;font-weight:500;line-height:1.3;text-wrap:balance}
+.card .src{margin:2px 0 6px;font-size:12px;opacity:.85}
+.cb{font-size:14px;line-height:21px;padding:0 1px}
+.cb p{margin:6px 0}
+.cb h4{margin:12px 0 4px;font-size:15px;font-weight:700}
+.cb ul,.cb ol{margin:4px 0;padding-left:20px}
+.cb li{margin:2px 0}
+.cb a{color:inherit;text-decoration:underline}
+.cf{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid rgba(0,0,0,.08);margin-top:8px;padding:5px 0 2px;font-size:13px;font-variant-numeric:tabular-nums}
+.c-ex .cf{border-top-color:var(--line)}
+.cf .kind{opacity:.85}
+.st{font-weight:500}
+.st.done::before{content:"✓ "}
+.like{border:0;background:rgba(255,255,255,.2);color:inherit;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:500}
+.like.on{background:#fff;color:var(--blue)}
+
+/* Inhalte auf farbigen Karten */
+.tbl{overflow-x:auto;margin:8px 0;background:#fff;color:var(--ink);border-radius:8px}
+.tbl table{border-collapse:collapse;width:100%;font-size:12.5px;line-height:1.4;min-width:300px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 7px;text-align:left;vertical-align:top}
+.tbl tr:last-child td{border-bottom:0}
+.tbl th{background:var(--soft);color:var(--navy)}
 .num{font-variant-numeric:tabular-nums;text-align:right!important;white-space:nowrap}
-.box{background:var(--soft);border-radius:6px;padding:10px 14px;margin:10px 0}
-.box.merke{background:#fff6e0;border:1px solid #f1d9a0}
-.box.merke b:first-child{color:#8a5a00}
-.situ{background:#fbf3e2;border:1px solid #ecd6a8;border-radius:6px;padding:12px 14px;margin:0 0 14px;font-size:.95rem}
-.situ b{display:block;margin-bottom:4px}
-.formula{font-family:var(--mono);background:#eef2fb;border-radius:6px;padding:8px 12px;margin:8px 0;overflow-x:auto;white-space:nowrap;font-size:.9rem}
-.steps{counter-reset:s;list-style:none;padding-left:0}
-.steps>li{counter-increment:s;position:relative;padding-left:34px;margin:10px 0}
-.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--learn);color:#fff;font-size:.8rem;font-weight:700;display:grid;place-items:center}
+.box,.situ,.formula{border-radius:8px;padding:8px 10px;margin:8px 0}
+.box,.situ{background:rgba(255,255,255,.2)}
+.formula{font-family:var(--mono);font-size:12.5px;background:rgba(255,255,255,.22);overflow-x:auto;white-space:nowrap}
+.c-ex .box,.c-ex .situ{background:#fbf3e2;color:var(--ink)}
+.c-ex .formula{background:#eef2fb;color:var(--ink)}
+.situ b:first-child{display:block;margin-bottom:2px}
+.box.merke{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.steps{counter-reset:s;list-style:none;padding-left:0!important}
+.steps>li{counter-increment:s;position:relative;padding-left:30px;margin:8px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:#fff;color:var(--blue);font-size:12px;font-weight:700;display:grid;place-items:center}
+.part .steps>li::before,.c-ex .steps>li::before{background:var(--navy);color:#fff}
+.check{display:flex;gap:8px;align-items:flex-start;padding:4px 0}
+.check input{margin-top:3px;width:17px;height:17px;flex:0 0 auto}
 
-.part{border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:12px 0}
-.part.ok{border-color:#9fd5a9;background:#f4fbf5}
-.q{font-weight:500;margin-bottom:8px}
-.q .pn{display:inline-block;min-width:28px;color:var(--muted);font-weight:700}
-.opts{display:flex;flex-direction:column;gap:6px}
-.opts label{display:flex;gap:10px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+/* Aufgaben-Teile: immer weiße Box, auch auf orangen Karten */
+.part{background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;margin:8px 0}
+.part.ok{background:#eef8f0;border-color:#9fd5a9}
+.q{font-weight:500;margin-bottom:6px;color:var(--navy)}
+.opts{display:flex;flex-direction:column;gap:5px}
+.opts label{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;cursor:pointer;font-size:13.5px;line-height:1.4}
 .opts label.right{border-color:var(--ok);background:#e9f6ec}
 .opts label.wrong{border-color:var(--bad);background:#fdecec}
-.opts input{margin-top:4px}
-.match{display:flex;flex-direction:column;gap:8px}
-.match .row{display:grid;grid-template-columns:1fr minmax(140px,220px);gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
-.match .row>span{min-width:0}
-.match select{width:100%;padding:6px;border:1px solid #c5cbd8;border-radius:6px;background:#fff;color:var(--ink)}
+.opts input{margin-top:3px;flex:0 0 auto}
+.match{display:flex;flex-direction:column;gap:4px}
+.match .row{display:flex;flex-direction:column;gap:4px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px;line-height:1.4}
+.match .row:last-child{border-bottom:0}
+.match select{width:100%;padding:6px;border:1px solid #c5cbd8;border-radius:8px;background:#fff;color:var(--ink)}
 .match select.right{border-color:var(--ok);background:#e9f6ec}
 .match select.wrong{border-color:var(--bad);background:#fdecec}
-.inrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.inrow input{width:150px;padding:7px 9px;border:1px solid #c5cbd8;border-radius:6px;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
-.inrow input.small{width:70px;text-align:center}
+.inrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.inrow input{width:150px;padding:6px 9px;border:1px solid #c5cbd8;border-radius:8px;font-variant-numeric:tabular-nums;color:var(--ink);background:#fff}
+.inrow input.small{width:64px;text-align:center}
 .inrow input.right{border-color:var(--ok);background:#e9f6ec}
 .inrow input.wrong{border-color:var(--bad);background:#fdecec}
-textarea{width:100%;min-height:90px;padding:8px 10px;border:1px solid #c5cbd8;border-radius:6px;color:var(--ink);background:#fff;resize:vertical}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
-.btn{border:0;border-radius:6px;padding:7px 14px;background:var(--ex);color:#fff;font-weight:500}
-.btn.ghost{background:transparent;color:var(--grad-b);border:1px solid #c9c2ee}
-.btn.learn{background:var(--learn)}
-.fb{font-weight:500;font-size:.92rem}
+textarea{width:100%;min-height:80px;padding:7px 9px;border:1px solid #c5cbd8;border-radius:8px;color:var(--ink);background:#fff;resize:vertical}
+.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.btn{border:0;border-radius:8px;padding:6px 12px;background:var(--navy);color:#fff;font-weight:500;font-size:13px}
+.btn.ghost{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 1px #c5cbd8}
+.btn.light{background:rgba(255,255,255,.25);color:#fff}
+.fb{font-weight:500;font-size:13px}
 .fb.good{color:var(--ok)} .fb.bad{color:var(--bad)}
-.sol{margin-top:10px;background:#f0f7ff;border-left:0;border-radius:6px;padding:10px 14px;font-size:.95rem}
-.sol>b:first-child{display:block;color:var(--learn);margin-bottom:2px}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-top:1px solid var(--line);padding:12px 22px;background:var(--soft)}
-.foot .nav{display:flex;gap:8px}
+.c-game .fb.good,.c-game .fb.bad{color:#fff}
+.sol{margin-top:8px;background:#eef5ff;border-radius:8px;padding:8px 10px;font-size:13.5px;line-height:1.5}
+.sol>b:first-child{display:block;color:var(--navy);margin-bottom:2px}
 
 /* Schwedenrätsel */
-.ws{display:grid;grid-template-columns:repeat(20,var(--cell));gap:2px;--cell:clamp(14px,calc((100vw - 90px)/20),30px);margin:10px 0;width:max-content}
-.wsw{overflow-x:auto}
-.ws button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:3px;background:var(--soft);color:var(--ink);font-family:var(--mono);font-size:calc(var(--cell)*.55);font-weight:500;line-height:1}
+.wsw{overflow-x:auto;background:#fff;border-radius:8px;padding:6px;margin:8px 0}
+.ws{display:grid;grid-template-columns:repeat(20,var(--cell));gap:2px;--cell:22px;width:max-content}
+.ws button{width:var(--cell);height:var(--cell);padding:0;border:0;border-radius:4px;background:var(--soft);color:var(--ink);font-family:var(--mono);font-size:12px;font-weight:500;line-height:1}
 .ws button.sel{background:#ffd54f}
 .ws button.f{background:#bfe6c6}
-.found{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.found span{background:#e3f4e6;color:var(--ok);border-radius:12px;padding:2px 10px;font-size:.85rem;font-weight:500}
-.found span.miss{background:var(--soft);color:var(--muted)}
+.found{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.found b{width:100%}
+.found span{background:#fff;color:var(--ok);border-radius:12px;padding:1px 9px;font-size:12.5px;font-weight:500}
+.found span.miss{background:rgba(255,255,255,.3);color:#fff}
 
 /* Karteikarten */
-.flash{border:1px solid var(--line);border-radius:10px;min-height:170px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px;margin:12px 0;background:#fff}
-.flash .term{font-size:1.4rem;font-weight:700}
-.flash .def{font-size:1rem;line-height:1.5;max-width:560px}
-.flash small{color:var(--muted);margin-bottom:8px}
-.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
-.check input{margin-top:4px;width:18px;height:18px}
+.flash{background:#fff;color:var(--ink);border-radius:10px;min-height:140px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:16px;margin:8px 0}
+.flash .term{font-size:19px;font-weight:700;color:var(--navy)}
+.flash .def{font-size:14px;line-height:1.5}
+.flash small{color:var(--muted);margin-bottom:6px}
+
 @media (max-width:520px){
-  .col{flex-basis:84vw}
-  .content{padding:16px}
-  .foot{padding:12px 16px}
-  .match .row{grid-template-columns:1fr}
-  .overlay{padding-top:calc(8px + env(safe-area-inset-top,0px))}
+  .list,.list.wide{flex-basis:88vw}
+  .topbar h1{font-size:19px}
+  .ws{--cell:18px}
+  .ws button{font-size:10.5px}
 }
-@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
 
-<header class="top">
-  <div>
-    <h1>KA Wertpapiere · Brecht</h1>
-    <p>LF 8 · Aktien, Kapitalerhöhung, Anleihen, Risiken, Rendite</p>
-  </div>
-  <div class="tools">
-    <div class="progress" title="Gelöste Übungskarten"><span id="pText">0 / 0 Übungen</span><div class="bar"><i id="pBar"></i></div></div>
-    <button class="chip" data-f="all" aria-pressed="true">Alle</button>
-    <button class="chip" data-f="learn" aria-pressed="false">Lernen</button>
-    <button class="chip" data-f="ex" aria-pressed="false">Üben</button>
-    <button class="chip" id="openNext">Nächste offene Übung</button>
-  </div>
+<header class="topbar">
+  <button class="iconbtn" id="menuBtn" aria-label="Pinnwand-Infos ein- und ausblenden" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+  <h1>KA Wertpapiere · Brecht</h1>
+  <span class="prog" id="pText">0 / 0 ✓</span>
+  <button class="iconbtn" id="openNext" aria-label="Zur nächsten offenen Übung" title="Nächste offene Übung"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 4l-1.4 1.4 5.6 5.6H4v2h12.2l-5.6 5.6L12 20l8-8z"/></svg></button>
 </header>
+<section class="info" id="info" hidden>
+  <h2>KA Wertpapiere · Brecht</h2>
+  <p>LF 8 – Kunden über die Anlage in Finanzinstrumenten beraten. Lernkarten zu Aktien, Kapitalerhöhung, Anleihen, Risiken und Renditerechnung, dazu Übungen aus den Arbeitsblättern und dem Musterbuch. Ergebnis eintippen oder Antwort wählen, dann „Prüfen“. Dein Fortschritt bleibt in diesem Browser gespeichert.</p>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Lernen</span><span><i style="background:#fff"></i>Übung</span><span><i style="background:var(--orange)"></i>Prüfungsaufgabe (Musterbuch)</span><span><i style="background:var(--green)"></i>Spiel</span></div>
+  <div class="filters"><button class="chip" data-f="all" aria-pressed="true">Alle Karten</button><button class="chip" data-f="learn" aria-pressed="false">Nur Lernen</button><button class="chip" data-f="ex" aria-pressed="false">Nur Üben</button><button class="chip warn" id="resetBtn">Fortschritt zurücksetzen</button></div>
+</section>
 <main class="board" id="board" aria-label="Pinnwand"></main>
-<div class="overlay" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgTitle"></div></div>
-
+<script>
+/* Musterbuch-Aufgaben (Westermann, Prüfungsgebiet „Vermögen aufbauen und Risiken absichern“).
+ */
+window.MUSTERBUCH=function(tbl){return {
+'Aktien':[
+ {id:'m-arten',kind:'exam',title:'Herr Tsimikas: Aktienarten',teaser:'Acht Aktienarten, sieben Eigenschaften.',src:'Musterbuch, S. 25, 1. Aufgabe',
+  situation:'<b>Situation</b>Ihr Kunde Kostas Tsimikas interessiert sich für Aktien der Kanalreinigung AG. Da er wenig Erfahrung mit Geldanlagen in Wertpapieren hat, bittet er um einige Informationen.',
+  parts:[{t:'match',q:'Ordne jeder Eigenschaft die richtige Aktienart zu.',
+   opts:['1 Stammaktien','2 Vorzugsaktien','3 Stückaktien','4 Namensaktien','5 Nennbetragsaktien','6 Vinkulierte Namensaktien','7 Inhaberaktien','8 Belegschaftsaktien'],
+   items:[['Der Vorstand muss dem Aktionärswechsel ausdrücklich zustimmen.',5],['Aktionäre erhalten i. d. R. eine höhere Dividende als Ausgleich für ein fehlendes Stimmrecht.',1],['Die Beteiligung am gezeichneten Kapital bestimmt sich nach der Anzahl der Aktien, die ein Aktionär hält.',2],['Verbrieft alle gesetzlichen und satzungsmäßigen Rechte.',0],['Eigentum wird durch Einigung, Übergabe des indossierten Anteilsscheins und Umschreibung im Aktionärsregister übertragen.',3],['Ausgabe wird als Maßnahme zur Vermögensbildung von Arbeitnehmern steuerlich gefördert.',7],['Können formlos an einen anderen Aktionär übertragen werden.',6]],
+   ex:'<b>Lösung</b>6 · 2 · 3 · 1 · 4 · 8 · 7. Nennbetragsaktien (5) bleiben übrig.'}]},
+ {id:'m-register',kind:'exam',title:'Wo steht das Aktienregister?',teaser:'Herr Tsimikas kauft 500 Namensaktien.',src:'Musterbuch, S. 25, 2. und 3. Aufgabe',
+  situation:'<b>Fortlaufende Situation</b>Herr Tsimikas entscheidet sich zum Kauf von 500 Aktien der Kanalreinigung AG. Da bei dieser Aktie der Name des Eigentümers ins Aktienregister eingetragen wird, möchte er wissen, wo das Aktienregister geführt wird.',
+  parts:[{t:'mc',q:'Bei welcher Stelle wird das Aktienregister geführt?',opts:['Zuständiges Handelsregister','Bundesanstalt für Finanzdienstleistungsaufsicht (BaFin)','Kanalreinigung AG','Deutsche Börse AG','Clearstream Banking in Frankfurt'],a:2,
+   ex:'<b>Lösung: 3</b>Die AG führt ihr Aktienregister selbst (§ 67 AktG). So kennt sie ihre Aktionäre und kann sie z. B. direkt zur Hauptversammlung einladen.'},
+   {t:'text',q:'Die Aktie verbrieft ein Mitgliedschaftsrecht an einer AG. Beschreibe vier Rechte des Aktionärs.',
+   sol:'Vier davon reichen:<ul><li><b>Dividendenrecht</b>: Anteil am Bilanzgewinn, wenn die HV eine Ausschüttung beschließt.</li><li><b>Teilnahmerecht</b> an der Hauptversammlung.</li><li><b>Stimmrecht</b> in der HV (bei Stammaktien).</li><li><b>Auskunftsrecht</b> gegenüber dem Vorstand in der HV.</li><li><b>Bezugsrecht</b> auf junge Aktien bei einer Kapitalerhöhung.</li><li><b>Anteil am Liquidationserlös</b>, wenn die AG aufgelöst wird.</li></ul>'}]}
+],
+'Kapitalerhöhung':[
+ {id:'m-tailsun',kind:'exam',title:'Frau Güngör: Kapitalerhöhung der Tailsun AG',teaser:'450 → 540 Mio. €, Ausgabe 31 €, Kurs 37 €, Dividende ab 1. Mai.',src:'Musterbuch, S. 29, 8. Aufgabe',
+  situation:'<b>Situation</b>Frau Neclar Güngör, Kundin der Kosmikbank AG, hat 10.800 Aktien der Tailsun AG im Depot. Die Tailsun AG erhöht ihr Grundkapital von 450 Mio. € auf 540 Mio. € durch Ausgabe von Stückaktien mit einem Nennwert von 1 €. Ausgabepreis 31,00 €. Die alte Aktie notiert bei 37,00 €. Die neuen Aktien sind ab 1. Mai dividendenberechtigt. Erwartete Dividende 1,56 €.',
+  parts:[{t:'mc',q:'8.1 Welche Aussage ist richtig?',opts:['Der Kurs der alten Aktien wird um den Wert des Bezugsrechts steigen.','Frau Güngör hat ein gesetzliches Bezugsrecht. Sie kann einen Vermögensausgleich erzielen, falls sie das Bezugsangebot nicht annimmt.','Frau Güngör hat kein Wahlrecht, da ihr die neuen Berichtigungsaktien automatisch zugeteilt werden.','Übt Frau Güngör ihr Bezugsrecht aus, kann sie die neuen Aktien nur mit Zustimmung der Tailsun AG veräußern.','Das Agio fließt in die Rückstellungen der Tailsun AG. Dies erhöht die Bonität der Tailsun AG.'],a:1,
+    ex:'<b>Lösung: 2</b>Bezugsrecht nach § 186 AktG; verkauft sie die Bezugsrechte, gleicht der Erlös den Kursverlust aus.<br>1 falsch: Der Kurs <i>fällt</i> um den Wert des Bezugsrechts. 3 falsch: Berichtigungsaktien gibt es nur bei der Kapitalerhöhung aus Gesellschaftsmitteln. 4 falsch: Zustimmung nur bei vinkulierten Namensaktien. 5 falsch: Das Agio kommt in die Kapitalrücklage (Eigenkapital), Rückstellungen sind Fremdkapital.'},
+   {t:'num',q:'8.2 Dividendennachteil der jungen Aktie (€)',a:.52,tol:.005,ex:'<b>Rechnung</b>Januar bis April = 4 Monate ohne Anspruch → 1,56 × 4/12 = <b>0,52 € Nachteil</b>'},
+   {t:'ratio',q:'8.3 Bezugsverhältnis',a:[5,1],ex:'<b>Rechnung</b>Erhöhung 90 Mio. € → 450 : 90 = 5 : 1'},
+   {t:'num',q:'8.4 Rechnerisches Bezugsrecht (€, 2 Stellen)',a:.91,tol:.005,ex:'<b>Rechnung</b>(37,00 − (31,00 + 0,52)) / (5 + 1) = 5,48 / 6 = <b>0,91 €</b>'},
+   {t:'num',q:'8.5 Wie viele junge Aktien kann Frau Güngör mit ihrem Bestand beziehen?',a:2160,tol:0,ex:'<b>Rechnung</b>10.800 : 5 = 2.160 junge Aktien (Kosten 2.160 × 31 € = 66.960 €)'},
+   {t:'text',q:'8.6 Beschreibe die Operation blanche.',sol:'Der Aktionär verkauft so viele Bezugsrechte, dass er mit dem Verkaufserlös die restlichen Bezugsrechte ausüben und junge Aktien kaufen kann, <b>ohne eigenes Geld</b> einzusetzen. Sein Stimmrechtsanteil sinkt etwas, der Kursverlust ist ausgeglichen.<br><br><i>Mit Zahlen für Frau Güngör:</i> x = 10.800 × 0,91 / (31 + 5 × 0,91) = 9.828 / 35,55 ≈ 276 junge Aktien. Dafür 1.380 Bezugsrechte ausüben, 9.420 verkaufen: 9.420 × 0,91 = 8.572,20 € ≥ 276 × 31 € = 8.556,00 € (ohne Gebühren).'}]}
+],
+'Anleihen':[
+ {id:'m-pfand',kind:'exam',title:'Frau Berg: Hypothekenpfandbrief',teaser:'Floater-Pfandbrief der Alpenbank AG.',src:'Musterbuch, S. 13, 5. und 6. Aufgabe',
+  situation:'<b>Situation</b>Jeanne Berg interessiert sich für folgenden Hypothekenpfandbrief:'+tbl(['Merkmal','Wert'],[['Emittent','Alpenbank AG'],['Zinssatz','3-Monats-Euribor am 5. des Monats der Zinszahlung + 0,5 Prozentpunkte'],['Zinszahlung','vierteljährlich 10. März/Juni/September/Dezember'],['Fälligkeit','31. Dezember 2033'],['Einlösung','zu 100 %'],['Aktueller Börsenkurs','99,5 %']]),
+  parts:[{t:'mc',q:'5. Welche Auskunft dürfen Sie Frau Berg geben?',opts:['Gegen Laufzeitende steigt das Kursrisiko aufgrund der Anpassung des Zinssatzes an den 3-Monats-Euribor.','Die Alpenbank AG ist verpflichtet, die Anleihe börsentäglich anzukaufen.','Aufgrund der unterjährigen Zinszahlungen kann Frau Berg bei Wiederanlage der Zinserträge einen Zinseszinseffekt erzielen.','Wenn Sie diese Anleihe kaufen, übernimmt die Alpenbank AG die Besteuerung der Zinserträge und sie sind für Frau Berg steuerfrei.','Diese Anleihe weist ein geringes Emittentenrisiko auf, da sie nach dem Pfandbriefgesetz grundpfandrechtlich besichert ist.'],a:4,
+    ex:'<b>Lösung: 5</b>Hypothekenpfandbriefe sind durch Grundpfandrechte gedeckt; das Ausfallrisiko ist deshalb gering.<br>1 falsch: Beim Floater wird der Zins laufend angepasst, das Kursrisiko ist gering und steigt nicht zum Laufzeitende. 2 falsch: Es gibt keine Rückkaufpflicht, verkauft wird über die Börse. 4 falsch: Zinsen unterliegen der Abgeltungsteuer. 3 klingt plausibel, ob ein Zinseszins entsteht, hängt aber davon ab, ob und wie Frau Berg die Zinsen selbst wieder anlegt. <i>Im Zweifel mit dem Lösungsteil des Musterbuchs abgleichen.</i>'},
+   {t:'text',q:'6. Beschreibe Frau Berg die Besonderheit von Pfandbriefen.',sol:'<ul><li>Pfandbriefe sind <b>gedeckte Schuldverschreibungen</b> von Banken nach dem <b>Pfandbriefgesetz</b>.</li><li>Deckung: <b>Hypothekenpfandbriefe</b> durch Grundpfandrechte (Hypotheken, Grundschulden), <b>Öffentliche Pfandbriefe</b> durch Forderungen gegen Bund, Länder, Kommunen.</li><li>Die Deckungswerte stehen in einem Deckungsregister; ein Treuhänder überwacht sie, die BaFin beaufsichtigt.</li><li>Bei Insolvenz der Bank werden die Pfandbriefgläubiger <b>vorrangig</b> aus der Deckungsmasse befriedigt.</li><li>Folge: sehr hohe Sicherheit, meist sehr gutes Rating, etwas mehr Zins als Bundesanleihen.</li></ul>'}]},
+ {id:'m-bund',kind:'exam',title:'Bundeswertpapiere: Frau Klein und Frau Levy',teaser:'Zwei Kundinnen, zwei Auswahlaufgaben.',src:'Musterbuch, S. 13, 7. und 8. Aufgabe',
+  situation:'<b>Situation 7</b>Claudia Klein hat 20.000 € zur Verfügung. Ihr Vater empfiehlt Bundeswertpapiere.<br><br><b>Situation 8</b>Maya Levy möchte 40.000 € in Bundeswertpapieren anlegen. Die Anlage soll nicht kurzfristig, aber jederzeit verfügbar sein.',
+  parts:[{t:'mc',q:'7. Welche Aussage ist richtig?',opts:['Eine Anlage in Bundeswertpapieren ist liquide, da alle Bundeswertpapiere jederzeit über die Börse veräußert werden können.','Bundeswertpapiere können bei der Deutschen Finanzagentur entgeltfrei verwahrt werden.','Da die Bundesrepublik Emittentin ist, besteht bei keinem Bundeswertpapier ein Kursrisiko.','Der Mindestanlagebetrag bei Bundesanleihen beträgt 10.000,00 €.','Bei Bundeswertpapieren besteht kein Wiederanlagerisiko der Zinserträge, da diese jährlich gezahlt werden.'],a:1,
+    ex:'<b>Lösung: 2</b><br>1 falsch: „alle“ stimmt nicht, es gab auch nicht börsennotierte Bundeswertpapiere. 3 falsch: Bei Verkauf vor Fälligkeit besteht ein Zinsänderungs- und damit Kursrisiko. 4 falsch: Stückelung 0,01 €. 5 falsch: Gerade weil Zinsen jährlich ausgezahlt werden, ist unklar, zu welchem Zins man sie wieder anlegen kann.'},
+   {t:'mc',q:'8. Welche Aussage ist richtig?',opts:['Bundesanleihen eignen sich nicht, da sie eine feste Laufzeit von in der Regel 10 Jahren haben und deshalb keine liquide Anlage sind.','Bundesanleihen eignen sich für sie nicht, da sie eher für kurzfristig orientierte Geldanlage infrage kommen.','Bundesanleihen eignen sich für die Anlage, da sie börsentäglich an der Börse erworben und verkauft werden können.','Bundesobligationen können nur von natürlichen Personen erworben werden.','Bundesobligationen eignen sich, da sie eine Laufzeit von 5 Jahren haben und monatlich 10.000,00 € an den Emittenten zu 100 % verkauft werden können.'],a:2,
+    ex:'<b>Lösung: 3</b>Lange Laufzeit, aber über die Börse jederzeit verkaufbar → passt zu „nicht kurzfristig, aber jederzeit verfügbar“.<br>1 falsch: Börsenhandel macht sie liquide. 2 falsch: 10 bzw. 30 Jahre sind langfristig. 4 falsch: Jeder darf sie kaufen. 5 falsch: Es gibt keine Rückgabe an den Emittenten.'}]}
+]
+};};
+</script>
 <script>
 /* ---------- Helfer ---------- */
 const r2=x=>Math.sign(x)*Math.round(Math.abs(x)*100+1e-7)/100;
@@ -229,14 +274,14 @@ function renditeCard(p){
 /* ---------- Inhalte ---------- */
 const COLS=[
 {title:'Start',sub:'So nutzt du das Board',cards:[
- {id:'howto',kind:'learn',title:'So funktioniert das Board',teaser:'Blau = Lernen, Grün = Übung, Ocker = Prüfungsaufgabe aus dem Musterbuch, Lila = Spiel.',
-  body:`<p>Jede Spalte ist ein Thema der Klassenarbeit. Oben in der Spalte stehen die <b>Lernkarten</b> mit Erklärungen, darunter die <b>Übungen</b>.</p>
-  <ul><li><b style="color:var(--learn)">Lernen</b>: Erklärungen aus den Arbeitsblättern von Herrn Brecht, ausgefüllt und ergänzt.</li>
-  <li><b style="color:var(--ex)">Übung</b>: Aufgaben aus den Arbeitsblättern. Zahl eintippen oder Antwort wählen, dann <i>Prüfen</i>. Der Rechenweg erscheint, sobald es stimmt oder du <i>Lösung zeigen</i> drückst.</li>
-  <li><b style="color:var(--exam)">Prüfungsaufgabe</b>: Aufgaben aus dem Musterbuch (Westermann, Prüfungsgebiet „Vermögen aufbauen und Risiken absichern“).</li>
-  <li><b style="color:var(--game)">Spiel</b>: Schwedenrätsel und Karteikarten.</li></ul>
-  <p>Bei Textaufgaben schreibst du deine Antwort ins Feld, schaust dir die Musterlösung an und hakst sie selbst ab.</p>
-  <p>Dein Fortschritt wird in diesem Browser gespeichert. Oben rechts springt <i>Nächste offene Übung</i> zur nächsten ungelösten Karte.</p>
+ {id:'howto',kind:'learn',title:'So funktioniert das Board',
+  body:`<p>Jede Spalte ist ein Thema der Klassenarbeit: oben die Lernkarten, darunter die Übungen.</p>
+  <ul><li><b>Blau = Lernen</b>: Erklärungen aus den Arbeitsblättern von Herrn Brecht, ausgefüllt und ergänzt.</li>
+  <li><b>Weiß = Übung</b>: Aufgaben aus den Arbeitsblättern. Zahl eintippen oder Antwort wählen, dann <i>Prüfen</i>. Der Rechenweg erscheint, sobald es stimmt oder du <i>Lösung zeigen</i> drückst.</li>
+  <li><b>Orange = Prüfungsaufgabe</b>: Aufgaben aus dem Musterbuch (Westermann).</li>
+  <li><b>Grün = Spiel</b>: Schwedenrätsel und Karteikarten.</li></ul>
+  <p>Textaufgaben: Antwort ins Feld schreiben, Musterlösung ansehen, selbst abhaken.</p>
+  <p>Oben rechts siehst du, wie viele Übungen gelöst sind. Der Pfeil springt zur nächsten offenen Übung, das Menü links blendet Infos und Filter ein.</p>
   <p>Zahlen kannst du deutsch eingeben: <code>1.234,56</code> oder <code>1234,56</code>.</p>`},
  {id:'check',kind:'learn',title:'Klausur-Check',teaser:'Was du am Ende können solltest – zum Abhaken.',checklist:[
   'Die Rechte des Aktionärs mit Paragrafen nennen',
@@ -266,7 +311,7 @@ const COLS=[
    ['§ 131','Auskunftsrecht','Der Vorstand muss in der HV Auskunft über Angelegenheiten der AG geben'],
    ['§ 186','Bezugsrecht','Bei einer Kapitalerhöhung junge Aktien entsprechend dem bisherigen Anteil beziehen'],
    ['§ 271','Recht auf Liquidationserlös','Anteil am Vermögen, das bei Auflösung der AG übrig bleibt']])},
- {id:'a-arten',kind:'learn',title:'Aktienarten',teaser:'Nach Kapital, Übertragbarkeit, Rechten und Ausgabezeitpunkt.',src:'Übersicht „Die verschiedenen Aktienarten“ + Musterbuch',
+ {id:'a-arten',kind:'learn',title:'Aktienarten',teaser:'Nach Kapital, Übertragbarkeit, Rechten und Ausgabezeitpunkt.',src:'Übersicht „Die verschiedenen Aktienarten“',
   body:tbl(['Kriterium','Aktienart','Merkmal'],[
    ['Aufteilung des Kapitals','Nennbetragsaktie','lautet auf einen festen Betrag in Euro (mind. 1 €)'],
    ['','Stückaktie','kein Nennwert; Anteil am Grundkapital richtet sich nach der Anzahl der Aktien'],
@@ -300,18 +345,6 @@ const COLS=[
  {id:'a-abc',kind:'ex',title:'Warm-up: ABC der Aktiengesellschaften',teaser:'Zu jedem Buchstaben eine börsennotierte AG.',src:'Arbeitsblatt „ABC der Aktiengesellschaften“',
   parts:[{t:'text',q:'Finde zu möglichst vielen Buchstaben eine börsennotierte Aktiengesellschaft (10 Minuten).',
    sol:'Beispiele: Allianz · BASF / BMW · Commerzbank · Deutsche Bank · E.ON · Fresenius · GEA Group · Henkel · Infineon · Jungheinrich · Krones · Lufthansa · Mercedes-Benz Group · Nemetschek · OHB · Porsche · Qiagen · Rheinmetall · SAP / Siemens · Talanx · United Internet · Volkswagen · Wacker Chemie · Xiaomi (Hongkong) · Yum! Brands (USA) · Zalando'}]},
- {id:'m-arten',kind:'exam',title:'Herr Tsimikas: Aktienarten',teaser:'Acht Aktienarten, sieben Eigenschaften.',src:'Musterbuch, S. 25, 1. Aufgabe',
-  situation:'<b>Situation</b>Ihr Kunde Kostas Tsimikas interessiert sich für Aktien der Kanalreinigung AG. Da er wenig Erfahrung mit Geldanlagen in Wertpapieren hat, bittet er um einige Informationen.',
-  parts:[{t:'match',q:'Ordne jeder Eigenschaft die richtige Aktienart zu.',
-   opts:['1 Stammaktien','2 Vorzugsaktien','3 Stückaktien','4 Namensaktien','5 Nennbetragsaktien','6 Vinkulierte Namensaktien','7 Inhaberaktien','8 Belegschaftsaktien'],
-   items:[['Der Vorstand muss dem Aktionärswechsel ausdrücklich zustimmen.',5],['Aktionäre erhalten i. d. R. eine höhere Dividende als Ausgleich für ein fehlendes Stimmrecht.',1],['Die Beteiligung am gezeichneten Kapital bestimmt sich nach der Anzahl der Aktien, die ein Aktionär hält.',2],['Verbrieft alle gesetzlichen und satzungsmäßigen Rechte.',0],['Eigentum wird durch Einigung, Übergabe des indossierten Anteilsscheins und Umschreibung im Aktionärsregister übertragen.',3],['Ausgabe wird als Maßnahme zur Vermögensbildung von Arbeitnehmern steuerlich gefördert.',7],['Können formlos an einen anderen Aktionär übertragen werden.',6]],
-   ex:'<b>Lösung</b>6 · 2 · 3 · 1 · 4 · 8 · 7. Nennbetragsaktien (5) bleiben übrig.'}]},
- {id:'m-register',kind:'exam',title:'Wo steht das Aktienregister?',teaser:'Herr Tsimikas kauft 500 Namensaktien.',src:'Musterbuch, S. 25, 2. und 3. Aufgabe',
-  situation:'<b>Fortlaufende Situation</b>Herr Tsimikas entscheidet sich zum Kauf von 500 Aktien der Kanalreinigung AG. Da bei dieser Aktie der Name des Eigentümers ins Aktienregister eingetragen wird, möchte er wissen, wo das Aktienregister geführt wird.',
-  parts:[{t:'mc',q:'Bei welcher Stelle wird das Aktienregister geführt?',opts:['Zuständiges Handelsregister','Bundesanstalt für Finanzdienstleistungsaufsicht (BaFin)','Kanalreinigung AG','Deutsche Börse AG','Clearstream Banking in Frankfurt'],a:2,
-   ex:'<b>Lösung: 3</b>Die AG führt ihr Aktienregister selbst (§ 67 AktG). So kennt sie ihre Aktionäre und kann sie z. B. direkt zur Hauptversammlung einladen.'},
-   {t:'text',q:'Die Aktie verbrieft ein Mitgliedschaftsrecht an einer AG. Beschreibe vier Rechte des Aktionärs.',
-   sol:'Vier davon reichen:<ul><li><b>Dividendenrecht</b>: Anteil am Bilanzgewinn, wenn die HV eine Ausschüttung beschließt.</li><li><b>Teilnahmerecht</b> an der Hauptversammlung.</li><li><b>Stimmrecht</b> in der HV (bei Stammaktien).</li><li><b>Auskunftsrecht</b> gegenüber dem Vorstand in der HV.</li><li><b>Bezugsrecht</b> auf junge Aktien bei einer Kapitalerhöhung.</li><li><b>Anteil am Liquidationserlös</b>, wenn die AG aufgelöst wird.</li></ul>'}]}
 ]},
 
 {title:'Kapitalerhöhung',sub:'Bezugsrecht, Mittelkurs, Operation blanche',cards:[
@@ -407,15 +440,6 @@ const COLS=[
    {t:'num',q:'b) Rechnerischer Wert des Bezugsrechts am 16. Juli (€)',a:1.33,tol:.01,ex:'<b>Rechnung</b>Dividendennachteil: Januar bis September = 9 Monate → 0,90 × 9/12 = 0,675 €<br>(55 − (45 + 0,675)) / (6 + 1) = 9,325 / 7 = 1,33 €'},
    {t:'num',q:'ca) Werner Habig hat 800 Aktien und macht eine Operation blanche. Wie viele junge Aktien kann er beziehen?',a:20,tol:0,ex:'<b>Rechnung</b>x = 800 × 1,33 / (45 + 6 × 1,33) = 1.064 / 52,98 = 20,08 → <b>20 junge Aktien</b><br>Probe: 20 × 6 = 120 Bezugsrechte ausüben, 680 verkaufen: 680 × 1,33 = 904,40 € ≥ 20 × 45 = 900,00 €. Bei 21 Aktien reicht es nicht (896,42 € &lt; 945 €).'},
    {t:'num',q:'cb) Wie viele Bezugsrechte verkauft er?',a:680,tol:0,ex:'<b>Rechnung</b>800 − 20 × 6 = 680 Bezugsrechte'}]},
- {id:'m-tailsun',kind:'exam',title:'Frau Güngör: Kapitalerhöhung der Tailsun AG',teaser:'450 → 540 Mio. €, Ausgabe 31 €, Kurs 37 €, Dividende ab 1. Mai.',src:'Musterbuch, S. 29, 8. Aufgabe',
-  situation:'<b>Situation</b>Frau Neclar Güngör, Kundin der Kosmikbank AG, hat 10.800 Aktien der Tailsun AG im Depot. Die Tailsun AG erhöht ihr Grundkapital von 450 Mio. € auf 540 Mio. € durch Ausgabe von Stückaktien mit einem Nennwert von 1 €. Ausgabepreis 31,00 €. Die alte Aktie notiert bei 37,00 €. Die neuen Aktien sind ab 1. Mai dividendenberechtigt. Erwartete Dividende 1,56 €.',
-  parts:[{t:'mc',q:'8.1 Welche Aussage ist richtig?',opts:['Der Kurs der alten Aktien wird um den Wert des Bezugsrechts steigen.','Frau Güngör hat ein gesetzliches Bezugsrecht. Sie kann einen Vermögensausgleich erzielen, falls sie das Bezugsangebot nicht annimmt.','Frau Güngör hat kein Wahlrecht, da ihr die neuen Berichtigungsaktien automatisch zugeteilt werden.','Übt Frau Güngör ihr Bezugsrecht aus, kann sie die neuen Aktien nur mit Zustimmung der Tailsun AG veräußern.','Das Agio fließt in die Rückstellungen der Tailsun AG. Dies erhöht die Bonität der Tailsun AG.'],a:1,
-    ex:'<b>Lösung: 2</b>Bezugsrecht nach § 186 AktG; verkauft sie die Bezugsrechte, gleicht der Erlös den Kursverlust aus.<br>1 falsch: Der Kurs <i>fällt</i> um den Wert des Bezugsrechts. 3 falsch: Berichtigungsaktien gibt es nur bei der Kapitalerhöhung aus Gesellschaftsmitteln. 4 falsch: Zustimmung nur bei vinkulierten Namensaktien. 5 falsch: Das Agio kommt in die Kapitalrücklage (Eigenkapital), Rückstellungen sind Fremdkapital.'},
-   {t:'num',q:'8.2 Dividendennachteil der jungen Aktie (€)',a:.52,tol:.005,ex:'<b>Rechnung</b>Januar bis April = 4 Monate ohne Anspruch → 1,56 × 4/12 = <b>0,52 € Nachteil</b>'},
-   {t:'ratio',q:'8.3 Bezugsverhältnis',a:[5,1],ex:'<b>Rechnung</b>Erhöhung 90 Mio. € → 450 : 90 = 5 : 1'},
-   {t:'num',q:'8.4 Rechnerisches Bezugsrecht (€, 2 Stellen)',a:.91,tol:.005,ex:'<b>Rechnung</b>(37,00 − (31,00 + 0,52)) / (5 + 1) = 5,48 / 6 = <b>0,91 €</b>'},
-   {t:'num',q:'8.5 Wie viele junge Aktien kann Frau Güngör mit ihrem Bestand beziehen?',a:2160,tol:0,ex:'<b>Rechnung</b>10.800 : 5 = 2.160 junge Aktien (Kosten 2.160 × 31 € = 66.960 €)'},
-   {t:'text',q:'8.6 Beschreibe die Operation blanche.',sol:'Der Aktionär verkauft so viele Bezugsrechte, dass er mit dem Verkaufserlös die restlichen Bezugsrechte ausüben und junge Aktien kaufen kann, <b>ohne eigenes Geld</b> einzusetzen. Sein Stimmrechtsanteil sinkt etwas, der Kursverlust ist ausgeglichen.<br><br><i>Mit Zahlen für Frau Güngör:</i> x = 10.800 × 0,91 / (31 + 5 × 0,91) = 9.828 / 35,55 ≈ 276 junge Aktien. Dafür 1.380 Bezugsrechte ausüben, 9.420 verkaufen: 9.420 × 0,91 = 8.572,20 € ≥ 276 × 31 € = 8.556,00 € (ohne Gebühren).'}]}
 ]},
 
 {title:'Anleihen',sub:'Charakter, Emittenten, Ausstattung',cards:[
@@ -430,7 +454,7 @@ const COLS=[
   <p>Max kauft eine VW-Anleihe über seine Bank. Am Ende der Laufzeit zahlt VW ihm den Nennwert zurück. Braucht er das Geld früher, verkauft er die Anleihe über die <b>Börse</b>.</p>`},
  {id:'n-emit',kind:'learn',title:'Emittenten: Staat, Unternehmen, Banken',teaser:'Bundeswertpapiere, Unternehmensanleihen, Pfandbriefe.',src:'Kugellager: Infotext 1 „Emittenten von Anleihen“',
   body:`<h4>Staat</h4>${tbl(['Merkmal','Bundesschatzanweisung','Bundesobligation','Bundesanleihe'],[['Laufzeit','2 Jahre','5 Jahre','10 oder 30 Jahre'],['Stückelung','0,01 €','0,01 €','0,01 €'],['Zinszahlung','jährlich nachträglich','jährlich nachträglich','jährlich nachträglich'],['Rückzahlung','zum Nennwert','zum Nennwert','zum Nennwert'],['Zweck','kurzfristige Finanzierung','mittelfristige Liquidität des Bundes','langfristige Finanzierung des Bundeshaushalts']])}
-  <p>Je größer die Finanzkraft eines Staates, desto <b>niedriger</b> der Zins. Bundeswertpapiere werden an der Börse gehandelt und können laut Musterbuch bei der <b>Deutschen Finanzagentur</b> entgeltfrei verwahrt werden.</p>
+  <p>Je größer die Finanzkraft eines Staates, desto <b>niedriger</b> der Zins. Bundeswertpapiere werden an der Börse gehandelt.</p>
   <h4>Unternehmen</h4><p>Für große Investitionen (Forschung, Digitalisierung) reicht der Kredit der Hausbank oft nicht. Unternehmen nehmen dann Fremdkapital über Anleihen auf. Laufzeit meist 5–10 Jahre. Je höher die Gefahr der Zahlungsunfähigkeit, desto <b>höher</b> der Zins.</p>
   <h4>Banken</h4><p>Bankschuldverschreibungen finanzieren das Kreditgeschäft und die Liquidität der Bank, Laufzeit meist 5–10 Jahre. Die bekanntesten sind <b>Pfandbriefe</b>:</p>
   <ul><li><b>Hypothekenpfandbriefe</b>: gedeckt durch Hypotheken oder Grundschulden auf Grundstücken.</li><li><b>Öffentliche Pfandbriefe</b>: gedeckt durch Darlehen an Kommunen, Länder oder Staaten.</li></ul>
@@ -457,17 +481,6 @@ const COLS=[
   parts:[{t:'match',q:'Welche Anleiheart passt?',opts:['Festzinsanleihe','Floating Rate Note','Zero Bond'],
    items:[['Der Zins orientiert sich am 3-Monats-EURIBOR.',1],['Der Anleger erhält nur eine Zahlung: bei Verkauf oder Fälligkeit.',2],['Zinsscheine (Kupons) verbriefen einen gleichbleibenden Zins.',0],['Der Kurs schwankt kaum, weil der Zins regelmäßig angepasst wird.',1],['Der Ertrag ergibt sich aus der Differenz zwischen Kaufkurs und Rückzahlungskurs.',2],['Steigt der Marktzins, fällt der Kurs deutlich, weil der Zins für die ganze Laufzeit festgeschrieben ist.',0]],
    ex:'<b>Tipp</b>Beim Zero Bond ist das Zinsänderungsrisiko sogar am größten, weil alle Erträge erst am Ende kommen.'}]},
- {id:'m-pfand',kind:'exam',title:'Frau Berg: Hypothekenpfandbrief',teaser:'Floater-Pfandbrief der Alpenbank AG.',src:'Musterbuch, S. 13, 5. und 6. Aufgabe',
-  situation:'<b>Situation</b>Jeanne Berg interessiert sich für folgenden Hypothekenpfandbrief:'+tbl(['Merkmal','Wert'],[['Emittent','Alpenbank AG'],['Zinssatz','3-Monats-Euribor am 5. des Monats der Zinszahlung + 0,5 Prozentpunkte'],['Zinszahlung','vierteljährlich 10. März/Juni/September/Dezember'],['Fälligkeit','31. Dezember 2033'],['Einlösung','zu 100 %'],['Aktueller Börsenkurs','99,5 %']]),
-  parts:[{t:'mc',q:'5. Welche Auskunft dürfen Sie Frau Berg geben?',opts:['Gegen Laufzeitende steigt das Kursrisiko aufgrund der Anpassung des Zinssatzes an den 3-Monats-Euribor.','Die Alpenbank AG ist verpflichtet, die Anleihe börsentäglich anzukaufen.','Aufgrund der unterjährigen Zinszahlungen kann Frau Berg bei Wiederanlage der Zinserträge einen Zinseszinseffekt erzielen.','Wenn Sie diese Anleihe kaufen, übernimmt die Alpenbank AG die Besteuerung der Zinserträge und sie sind für Frau Berg steuerfrei.','Diese Anleihe weist ein geringes Emittentenrisiko auf, da sie nach dem Pfandbriefgesetz grundpfandrechtlich besichert ist.'],a:4,
-    ex:'<b>Lösung: 5</b>Hypothekenpfandbriefe sind durch Grundpfandrechte gedeckt; das Ausfallrisiko ist deshalb gering.<br>1 falsch: Beim Floater wird der Zins laufend angepasst, das Kursrisiko ist gering und steigt nicht zum Laufzeitende. 2 falsch: Es gibt keine Rückkaufpflicht, verkauft wird über die Börse. 4 falsch: Zinsen unterliegen der Abgeltungsteuer. 3 klingt plausibel, ob ein Zinseszins entsteht, hängt aber davon ab, ob und wie Frau Berg die Zinsen selbst wieder anlegt. <i>Im Zweifel mit dem Lösungsteil des Musterbuchs abgleichen.</i>'},
-   {t:'text',q:'6. Beschreibe Frau Berg die Besonderheit von Pfandbriefen.',sol:'<ul><li>Pfandbriefe sind <b>gedeckte Schuldverschreibungen</b> von Banken nach dem <b>Pfandbriefgesetz</b>.</li><li>Deckung: <b>Hypothekenpfandbriefe</b> durch Grundpfandrechte (Hypotheken, Grundschulden), <b>Öffentliche Pfandbriefe</b> durch Forderungen gegen Bund, Länder, Kommunen.</li><li>Die Deckungswerte stehen in einem Deckungsregister; ein Treuhänder überwacht sie, die BaFin beaufsichtigt.</li><li>Bei Insolvenz der Bank werden die Pfandbriefgläubiger <b>vorrangig</b> aus der Deckungsmasse befriedigt.</li><li>Folge: sehr hohe Sicherheit, meist sehr gutes Rating, etwas mehr Zins als Bundesanleihen.</li></ul>'}]},
- {id:'m-bund',kind:'exam',title:'Bundeswertpapiere: Frau Klein und Frau Levy',teaser:'Zwei Kundinnen, zwei Auswahlaufgaben.',src:'Musterbuch, S. 13, 7. und 8. Aufgabe',
-  situation:'<b>Situation 7</b>Claudia Klein hat 20.000 € zur Verfügung. Ihr Vater empfiehlt Bundeswertpapiere.<br><br><b>Situation 8</b>Maya Levy möchte 40.000 € in Bundeswertpapieren anlegen. Die Anlage soll nicht kurzfristig, aber jederzeit verfügbar sein.',
-  parts:[{t:'mc',q:'7. Welche Aussage ist richtig?',opts:['Eine Anlage in Bundeswertpapieren ist liquide, da alle Bundeswertpapiere jederzeit über die Börse veräußert werden können.','Bundeswertpapiere können bei der Deutschen Finanzagentur entgeltfrei verwahrt werden.','Da die Bundesrepublik Emittentin ist, besteht bei keinem Bundeswertpapier ein Kursrisiko.','Der Mindestanlagebetrag bei Bundesanleihen beträgt 10.000,00 €.','Bei Bundeswertpapieren besteht kein Wiederanlagerisiko der Zinserträge, da diese jährlich gezahlt werden.'],a:1,
-    ex:'<b>Lösung: 2</b><br>1 falsch: „alle“ stimmt nicht, es gab auch nicht börsennotierte Bundeswertpapiere. 3 falsch: Bei Verkauf vor Fälligkeit besteht ein Zinsänderungs- und damit Kursrisiko. 4 falsch: Stückelung 0,01 €. 5 falsch: Gerade weil Zinsen jährlich ausgezahlt werden, ist unklar, zu welchem Zins man sie wieder anlegen kann.'},
-   {t:'mc',q:'8. Welche Aussage ist richtig?',opts:['Bundesanleihen eignen sich nicht, da sie eine feste Laufzeit von in der Regel 10 Jahren haben und deshalb keine liquide Anlage sind.','Bundesanleihen eignen sich für sie nicht, da sie eher für kurzfristig orientierte Geldanlage infrage kommen.','Bundesanleihen eignen sich für die Anlage, da sie börsentäglich an der Börse erworben und verkauft werden können.','Bundesobligationen können nur von natürlichen Personen erworben werden.','Bundesobligationen eignen sich, da sie eine Laufzeit von 5 Jahren haben und monatlich 10.000,00 € an den Emittenten zu 100 % verkauft werden können.'],a:2,
-    ex:'<b>Lösung: 3</b>Lange Laufzeit, aber über die Börse jederzeit verkaufbar → passt zu „nicht kurzfristig, aber jederzeit verfügbar“.<br>1 falsch: Börsenhandel macht sie liquide. 2 falsch: 10 bzw. 30 Jahre sind langfristig. 4 falsch: Jeder darf sie kaufen. 5 falsch: Es gibt keine Rückgabe an den Emittenten.'}]}
 ]},
 
 {title:'Risiken & Magisches Dreieck',sub:'Bonität, Zinsänderung, Währung',cards:[
@@ -528,7 +541,7 @@ const COLS=[
  ...RA.map(renditeCard)
 ]},
 
-{title:'Begriffe & Spiele',sub:'Schwedenrätsel und Karteikarten',cards:[
+{title:'Begriffe & Spiele',wide:true,sub:'Schwedenrätsel und Karteikarten',cards:[
  {id:'g-ws',kind:'game',title:'Schwedenrätsel Anleihen',teaser:'20 Begriffe im Buchstabengitter – waagerecht, senkrecht, diagonal, rückwärts.',src:'Arbeitsblatt „Schwedenrätsel“',game:'ws'},
  {id:'g-fa',kind:'game',title:'Karteikarten: Anleihen',teaser:'Die Begriffe aus dem Schwedenrätsel und den Infotexten.',src:'Zu allen Anleihe-Arbeitsblättern',game:'flash',deck:[
   ['Anleihe','Verzinsliches Wertpapier, mit dem sich Staat, Banken oder Unternehmen Fremdkapital beschaffen.'],
@@ -582,6 +595,9 @@ const COLS=[
 ]}
 ];
 
+/* Musterbuch-Aufgaben (Westermann) */
+if(typeof window.MUSTERBUCH==='function'){const mb=window.MUSTERBUCH(tbl);COLS.forEach(c=>{if(mb[c.title])c.cards.push(...mb[c.title])})}
+
 /* ---------- Schwedenrätsel ---------- */
 const GRID=['FXKDRZUQWPÜKNZTAOIGA','LAUFZEITMBTZEUOMEWIC','OERPLURAIEGHNBVJSARU','ARSPZTAZEROBONDSQYOG','TBGEHIRIEAIXICRAVÄSN','INENLAINPTGFTEOMKLAU','NMWQUDFSGUANAIUMDEMB','GLISKDAEXNSYGZSEPÜMI','RINKERLNUGIÖIASLFDEE','AMNRXCPUJHDNLFMUEZLR','TVFKJSAWHSNXBYÖRMTVH','EYOKHÄRTZCYQOXFKAREC','NENNWERTÜJSEIUGUOERS','OFHJWBNUMLORQATNRXWR','TILGUNGHKERTEUODDYAE','EMBTNETTIMELHVXEERHV','SFEIEUTRENHBVCSPRXRD','ÜKDSRJNLAEIOUXYTEHUL','ERREIPAPTREWBAIXARNU','XÖTJKÖQEWNLTZRKPQAGH','BTÄSXCGHRENIASÖSDHTC','GLÄUBIGERPAPIERXSTOS'].map(r=>[...r]);
 const WORDS=['ANLEIHE','EMITTENT','NENNWERT','LAUFZEIT','TILGUNG','ZINSEN','PARI','AGIO','DISAGIO','ZEROBONDS','FLOATINGRATENOTES','KURSGEWINN','GLÄUBIGERPAPIER','WERTPAPIER','SCHULDVERSCHREIBUNG','OBLIGATIONEN','SAMMELURKUNDE','GIROSAMMELVERWAHRUNG','BÖRSE','STAAT'];
@@ -591,35 +607,19 @@ const KEY='ka-wertpapiere-brecht-v1';
 let S={};
 try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){S={}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const ALL=[];COLS.forEach(c=>c.cards.forEach(k=>{k.col=c.title;ALL.push(k)}));
+const ALL=[],PART={};
+COLS.forEach(c=>c.cards.forEach(k=>{k.col=c.title;ALL.push(k);(k.parts||[]).forEach((p,i)=>PART[k.id+'-'+i]={k,p,i})}));
+const byId=id=>ALL.find(k=>k.id===id);
 const isEx=k=>k.kind!=='learn';
 function cardProgress(k){
-  if(k.kind==='learn'){ if(k.checklist){const n=k.checklist.filter((_,i)=>S[k.id+'-c'+i]).length;return{done:n===k.checklist.length,txt:n+' / '+k.checklist.length}} return{done:!!S[k.id],txt:S[k.id]?'gelesen':'ungelesen'}}
-  if(k.game==='ws'){const n=WORDS.filter(w=>S['ws-'+w]).length;return{done:n===WORDS.length,txt:n+' / '+WORDS.length+' Begriffe',n}}
-  if(k.game==='flash'){const n=k.deck.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.deck.length,txt:n+' / '+k.deck.length+' gewusst',n}}
-  const n=k.parts.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.parts.length,txt:n+' / '+k.parts.length+' gelöst',n};
+  if(k.kind==='learn'){ if(k.checklist){const n=k.checklist.filter((_,i)=>S[k.id+'-c'+i]).length;return{done:n===k.checklist.length,txt:n+' / '+k.checklist.length+' sicher'}} return{done:!!S[k.id],txt:''}}
+  if(k.game==='ws'){const n=WORDS.filter(w=>S['ws-'+w]).length;return{done:n===WORDS.length,txt:n+' / '+WORDS.length+' gefunden'}}
+  if(k.game==='flash'){const n=k.deck.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.deck.length,txt:n+' / '+k.deck.length+' gewusst'}}
+  const n=k.parts.filter((_,i)=>S[k.id+'-'+i]).length;return{done:n===k.parts.length,txt:n+' / '+k.parts.length+' gelöst'};
 }
-
-/* ---------- Pinnwand rendern ---------- */
-let filter='all';
 const LABEL={learn:'Lernen',ex:'Übung',exam:'Prüfungsaufgabe',game:'Spiel'};
-function renderBoard(){
-  const b=document.getElementById('board');
-  b.innerHTML=COLS.map(c=>{
-    const cards=c.cards.filter(k=>filter==='all'||(filter==='learn'?k.kind==='learn':isEx(k)));
-    if(!cards.length) return '';
-    return `<section class="col"><div class="colhead"><h2>${c.title}</h2><span>${c.sub} · ${cards.length} Karten</span></div>`+
-    cards.map(k=>{const p=cardProgress(k);const cls=p.done?'done':(p.n?'part':'');
-      return `<button class="card k-${k.kind}${p.done?' done':''}" data-open="${k.id}"><div class="band"><span>${LABEL[k.kind]}</span></div><div class="inner"><h3>${k.title}</h3><p>${k.teaser||''}</p><div class="meta"><span>${k.src?k.src.split(',')[0].replace(/^Arbeitsblatt /,'AB '):''}</span><span class="st ${cls}">${p.txt}</span></div></div></button>`}).join('')+'</section>';
-  }).join('');
-  const ex=ALL.filter(isEx),d=ex.filter(k=>cardProgress(k).done).length;
-  document.getElementById('pText').textContent=d+' / '+ex.length+' Übungen';
-  document.getElementById('pBar').style.width=(ex.length?d/ex.length*100:0)+'%';
-}
 
-/* ---------- Detailansicht ---------- */
-const ov=document.getElementById('ov'),sheet=document.getElementById('sheet');
-let cur=null,wsSel=null,flashIdx=0,flashBack=false;
+/* ---------- Karten ---------- */
 function partHTML(k,p,i){
   const pid=k.id+'-'+i,ok=!!S[pid];
   let ctl='';
@@ -629,40 +629,52 @@ function partHTML(k,p,i){
   if(p.t==='ratio') ctl=`<div class="inrow"><input class="small" id="${pid}-a" inputmode="numeric" aria-label="a (alte Aktien)" placeholder="a"> : <input class="small" id="${pid}-b" inputmode="numeric" aria-label="n (junge Aktien)" placeholder="n"></div>`;
   if(p.t==='text') ctl=`<textarea id="${pid}-t" placeholder="Deine Antwort (optional) …"></textarea>`;
   const btns=p.t==='text'
-    ?`<button class="btn learn" data-act="showsol" data-pid="${pid}">Musterlösung zeigen</button><button class="btn" data-act="selfok" data-pid="${pid}" ${ok?'hidden':''} id="${pid}-self">Hatte ich drauf ✓</button>`
+    ?`<button class="btn" data-act="showsol" data-pid="${pid}">Musterlösung zeigen</button><button class="btn ghost" data-act="selfok" data-pid="${pid}" id="${pid}-self" hidden>Hatte ich drauf ✓</button>`
     :`<button class="btn" data-act="check" data-pid="${pid}">Prüfen</button><button class="btn ghost" data-act="showsol" data-pid="${pid}">Lösung zeigen</button>`;
   const sol=p.t==='text'?'<b>Musterlösung</b>'+p.sol:p.ex||'';
-  const label=/^[a-h]{1,2}\)|^\d+(\.\d+)?\.?\s|^Schritt/.test(p.q)?'':`<span class="pn">${k.parts.length>1?(i+1)+'.':''}</span>`;
-  return `<section class="part${ok?' ok':''}" id="${pid}"><div class="q">${label}${p.q}</div>${ctl}<div class="actions">${btns}<span class="fb${ok?' good':''}" id="${pid}-fb">${ok?'Gelöst ✓':''}</span></div><div class="sol" id="${pid}-sol" ${ok&&p.t!=='text'?'':'hidden'}>${sol}</div></section>`;
+  const plain=/^[a-h]{1,2}\)|^\d+(\.\d+)?\.?\s|^Schritt/.test(p.q)||k.parts.length===1;
+  return `<section class="part${ok?' ok':''}" id="${pid}"><div class="q">${plain?'':(i+1)+'. '}${p.q}</div>${ctl}<div class="actions">${btns}<span class="fb${ok?' good':''}" id="${pid}-fb">${ok?'Gelöst ✓':''}</span></div><div class="sol" id="${pid}-sol" ${ok&&p.t!=='text'?'':'hidden'}>${sol}</div></section>`;
 }
-function openCard(id){
-  const k=ALL.find(x=>x.id===id); if(!k) return; cur=k; wsSel=null; flashIdx=0; flashBack=false;
-  const col=COLS.find(c=>c.cards.includes(k)), idx=col.cards.indexOf(k);
+function cardHTML(k){
+  const p=cardProgress(k);
   let body='';
-  if(k.kind==='learn'){
-    body=k.checklist?'<p>Hake ab, was du sicher kannst.</p>'+k.checklist.map((t,i)=>`<label class="check"><input type="checkbox" data-chk="${k.id}-c${i}" id="${k.id}-c${i}" ${S[k.id+'-c'+i]?'checked':''}><span>${t}</span></label>`).join(''):k.body;
-  } else if(k.game==='ws'){ body=wsHTML(); }
-  else if(k.game==='flash'){ body='<div id="flashArea"></div>'; }
-  else { body=(k.situation?`<div class="situ">${k.situation}</div>`:'')+k.parts.map((p,i)=>partHTML(k,p,i)).join(''); }
-  const prev=col.cards[idx-1],next=col.cards[idx+1];
-  sheet.className='sheet k-'+k.kind;
-  sheet.innerHTML=`<div class="band"><span>${LABEL[k.kind]} · ${k.col}</span><button data-act="close" aria-label="Schließen">Schließen ✕</button></div>
-   <div class="content"><h2 id="dlgTitle">${k.title}</h2>${k.src?`<p class="src">Quelle: ${k.src}</p>`:''}${body}</div>
-   <div class="foot"><div class="nav">${prev?`<button class="btn ghost" data-open="${prev.id}">← ${prev.title.length>26?prev.title.slice(0,24)+'…':prev.title}</button>`:''}${next?`<button class="btn ghost" data-open="${next.id}">${next.title.length>26?next.title.slice(0,24)+'…':next.title} →</button>`:''}</div>
-   ${k.kind==='learn'&&!k.checklist?`<button class="btn learn" data-act="read">${S[k.id]?'Als ungelesen markieren':'Gelesen ✓'}</button>`:''}</div>`;
-  ov.hidden=false; document.body.style.overflow='hidden';
-  if(k.game==='flash') renderFlash();
-  ov.scrollTop=0;
-  sheet.querySelector('[data-act="close"]').focus({preventScroll:true});
+  if(k.kind==='learn') body=k.checklist?k.checklist.map((t,i)=>`<label class="check"><input type="checkbox" data-chk="${k.id}-c${i}" id="${k.id}-c${i}" ${S[k.id+'-c'+i]?'checked':''}><span>${t}</span></label>`).join(''):k.body;
+  else if(k.game==='ws') body=wsHTML();
+  else if(k.game==='flash') body=`<div id="fl-${k.id}">${flashHTML(k)}</div>`;
+  else body=(k.situation?`<div class="situ">${k.situation}</div>`:'')+k.parts.map((pp,i)=>partHTML(k,pp,i)).join('');
+  const right=(k.kind==='learn'&&!k.checklist)
+    ?`<button class="like${S[k.id]?' on':''}" data-act="read" data-card="${k.id}" aria-pressed="${!!S[k.id]}">${S[k.id]?'✓ gelesen':'gelesen?'}</button>`
+    :`<span class="st${p.done?' done':''}" id="st-${k.id}">${p.txt}</span>`;
+  return `<article class="card c-${k.kind}" id="card-${k.id}"><div class="ch"><h3>${k.title}</h3></div>${k.src?`<p class="src">${k.src}</p>`:''}<div class="cb">${body}</div><div class="cf"><span class="kind">${LABEL[k.kind]}</span>${right}</div></article>`;
 }
-function closeCard(){ov.hidden=true;document.body.style.overflow='';cur=null;renderBoard()}
-function markOk(pid){S[pid]=1;save();const el=document.getElementById(pid);el.classList.add('ok');}
+
+/* ---------- Pinnwand ---------- */
+let filter='all';
+function renderBoard(){
+  document.getElementById('board').innerHTML=COLS.map(c=>{
+    const cards=c.cards.filter(k=>filter==='all'||(filter==='learn'?k.kind==='learn':isEx(k)));
+    if(!cards.length) return '';
+    return `<section class="list${c.wide?' wide':''}"><div class="lhead"><h2>${c.title}</h2><span>${c.sub}</span></div>${cards.map(cardHTML).join('')}</section>`;
+  }).join('');
+  wsPaint(); updateProgress();
+}
+function updateProgress(){
+  const ex=ALL.filter(isEx),d=ex.filter(k=>cardProgress(k).done).length;
+  document.getElementById('pText').textContent=d+' / '+ex.length+' ✓';
+}
+function updateStatus(k){
+  const el=document.getElementById('st-'+k.id); if(el){const p=cardProgress(k);el.textContent=p.txt;el.classList.toggle('done',p.done)}
+  updateProgress();
+}
+
+/* ---------- Prüfen ---------- */
+function markOk(pid){S[pid]=1;save();document.getElementById(pid).classList.add('ok');updateStatus(PART[pid].k)}
 function check(pid){
-  const k=cur,i=+pid.slice(k.id.length+1),p=k.parts[i],fb=document.getElementById(pid+'-fb');
+  const {p}=PART[pid],fb=document.getElementById(pid+'-fb');
   let good=false,msg='';
   if(p.t==='mc'){
-    const sel=sheet.querySelector(`input[name="${pid}"]:checked`);
-    sheet.querySelectorAll(`input[name="${pid}"]`).forEach(r=>r.parentElement.classList.remove('right','wrong'));
+    const all=document.querySelectorAll(`input[name="${pid}"]`),sel=document.querySelector(`input[name="${pid}"]:checked`);
+    all.forEach(r=>r.parentElement.classList.remove('right','wrong'));
     if(!sel){fb.className='fb bad';fb.textContent='Bitte eine Antwort wählen.';return}
     good=+sel.value===p.a; sel.parentElement.classList.add(good?'right':'wrong'); msg=good?'Richtig!':'Leider falsch – versuch es nochmal.';
   }
@@ -687,13 +699,15 @@ function check(pid){
   fb.className='fb '+(good?'good':'bad'); fb.textContent=msg;
   if(good){markOk(pid);document.getElementById(pid+'-sol').hidden=false}
 }
-/* Schwedenrätsel */
+
+/* ---------- Schwedenrätsel ---------- */
+let wsSel=null;
 function wsHTML(){
-  return `<p>Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben eines Begriffs. Begriffe stehen waagerecht, senkrecht, diagonal und auch rückwärts. Im Original sind es 22 Begriffe; diese 20 sind hinterlegt.</p>
-  <div class="wsw"><div class="ws" id="ws">${GRID.map((row,r)=>row.map((ch,c)=>`<button data-r="${r}" data-c="${c}" aria-label="${ch} Zeile ${r+1} Spalte ${c+1}">${ch}</button>`).join('')).join('')}</div></div>
+  return `<p>Tippe auf den <b>ersten</b> und dann auf den <b>letzten</b> Buchstaben eines Begriffs: waagerecht, senkrecht, diagonal, auch rückwärts. Laut Blatt sind es 22 Begriffe, 20 davon sind hier hinterlegt.</p>
+  <div class="wsw"><div class="ws" id="ws">${GRID.map((row,r)=>row.map((ch,c)=>`<button data-r="${r}" data-c="${c}" aria-label="${ch}, Zeile ${r+1}, Spalte ${c+1}">${ch}</button>`).join('')).join('')}</div></div>
   <div class="fb" id="wsfb"></div><div class="found" id="wsfound"></div>
-  <div class="actions"><button class="btn ghost" data-act="wsshow">Alle Begriffe anzeigen</button><button class="btn ghost" data-act="wsreset">Rätsel zurücksetzen</button></div>
-  <p style="color:var(--muted);font-size:.9rem">Danach: Kannst du jeden Begriff erklären? Prüf dich mit den Karteikarten.</p>`;
+  <div class="actions"><button class="btn light" data-act="wsshow">Alle Begriffe anzeigen</button><button class="btn light" data-act="wsreset">Zurücksetzen</button></div>
+  <p>Danach: Kannst du jeden Begriff erklären? Prüf dich mit den Karteikarten.</p>`;
 }
 function wsLine(r1,c1,r2,c2){const dr=Math.sign(r2-r1),dc=Math.sign(c2-c1),n=Math.max(Math.abs(r2-r1),Math.abs(c2-c1));if(!(r1===r2||c1===c2||Math.abs(r2-r1)===Math.abs(c2-c1)))return null;const cells=[];for(let k=0;k<=n;k++)cells.push([r1+dr*k,c1+dc*k]);return cells}
 function wsFind(w){const D=[[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];for(let r=0;r<GRID.length;r++)for(let c=0;c<GRID[0].length;c++)for(const[dr,dc]of D){let ok=true;for(let k=0;k<w.length;k++){const rr=r+dr*k,cc=c+dc*k;if(!GRID[rr]||GRID[rr][cc]!==w[k]){ok=false;break}}if(ok)return[...w].map((_,k)=>[r+dr*k,c+dc*k])}return[]}
@@ -703,42 +717,53 @@ function wsPaint(showAll){
   WORDS.forEach(w=>{if(S['ws-'+w]) wsFind(w).forEach(([r,c])=>ws.querySelector(`[data-r="${r}"][data-c="${c}"]`).classList.add('f'))});
   if(wsSel) ws.querySelector(`[data-r="${wsSel[0]}"][data-c="${wsSel[1]}"]`).classList.add('sel');
   const f=WORDS.filter(w=>S['ws-'+w]);
-  document.getElementById('wsfound').innerHTML=`<b style="width:100%">${f.length} von ${WORDS.length} gefunden</b>`+WORDS.filter(w=>S['ws-'+w]||showAll).map(w=>`<span class="${S['ws-'+w]?'':'miss'}">${w}</span>`).join('');
-}
-/* Karteikarten */
-function renderFlash(){
-  const k=cur,area=document.getElementById('flashArea'),open=k.deck.map((_,i)=>i).filter(i=>!S[k.id+'-'+i]);
-  if(!open.length){area.innerHTML=`<div class="flash"><div class="term">Alle ${k.deck.length} Karten gewusst ✓</div></div><div class="actions"><button class="btn ghost" data-act="flashreset">Stapel neu mischen</button></div>`;return}
-  if(!open.includes(flashIdx)) flashIdx=open[0];
-  const [t,d]=k.deck[flashIdx];
-  area.innerHTML=`<p>${open.length} von ${k.deck.length} Karten offen. Erst selbst erklären, dann umdrehen.</p>
-   <div class="flash">${flashBack?`<small>${t}</small><div class="def">${d}</div>`:`<small>Begriff</small><div class="term">${t}</div>`}</div>
-   <div class="actions">${flashBack?'<button class="btn" data-act="flashok">Wusste ich ✓</button><button class="btn ghost" data-act="flashno">Nochmal üben</button>':'<button class="btn learn" data-act="flip">Umdrehen</button>'}</div>`;
+  document.getElementById('wsfound').innerHTML=`<b>${f.length} von ${WORDS.length} gefunden</b>`+WORDS.filter(w=>S['ws-'+w]||showAll).map(w=>`<span class="${S['ws-'+w]?'':'miss'}">${w}</span>`).join('');
+  const k=ALL.find(x=>x.game==='ws'); if(k) updateStatus(k);
 }
 
+/* ---------- Karteikarten ---------- */
+const FL={};
+function flashHTML(k){
+  const st=FL[k.id]||(FL[k.id]={idx:0,back:false});
+  const open=k.deck.map((_,i)=>i).filter(i=>!S[k.id+'-'+i]);
+  if(!open.length) return `<div class="flash"><div class="term">Alle ${k.deck.length} Karten gewusst ✓</div></div><div class="actions"><button class="btn light" data-act="flashreset" data-card="${k.id}">Stapel neu starten</button></div>`;
+  if(!open.includes(st.idx)) st.idx=open[0];
+  const [t,d]=k.deck[st.idx];
+  return `<p>${open.length} von ${k.deck.length} Karten offen. Erst selbst erklären, dann umdrehen.</p>
+   <div class="flash">${st.back?`<small>${t}</small><div class="def">${d}</div>`:`<small>Begriff</small><div class="term">${t}</div>`}</div>
+   <div class="actions">${st.back?`<button class="btn" data-act="flashok" data-card="${k.id}">Wusste ich ✓</button><button class="btn light" data-act="flashno" data-card="${k.id}">Nochmal üben</button>`:`<button class="btn" data-act="flip" data-card="${k.id}">Umdrehen</button>`}</div>`;
+}
+function flashNext(k){const st=FL[k.id],open=k.deck.map((_,i)=>i).filter(i=>!S[k.id+'-'+i]);st.back=false;st.idx=open.find(i=>i>st.idx)??open[0]??0}
+function renderFlash(k){document.getElementById('fl-'+k.id).innerHTML=flashHTML(k);updateStatus(k)}
+
 /* ---------- Ereignisse ---------- */
+let resetArmed=false,lit=null;
 document.addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]'); if(o){openCard(o.dataset.open);return}
+  if(lit){lit.classList.remove('flash-on');lit=null}
+  if(e.target.closest('#menuBtn')){const i=document.getElementById('info');i.hidden=!i.hidden;e.target.closest('#menuBtn').setAttribute('aria-expanded',!i.hidden);return}
   const ch=e.target.closest('.chip[data-f]'); if(ch){filter=ch.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===ch));renderBoard();return}
-  if(e.target.id==='openNext'){const k=ALL.find(x=>isEx(x)&&!cardProgress(x).done);if(k)openCard(k.id);return}
-  if(e.target===ov){closeCard();return}
+  if(e.target.closest('#resetBtn')){const b=e.target.closest('#resetBtn');if(!resetArmed){resetArmed=true;b.textContent='Wirklich alles zurücksetzen? Nochmal tippen';return}S={};save();resetArmed=false;b.textContent='Fortschritt zurücksetzen';renderBoard();return}
+  if(e.target.closest('#openNext')){
+    let k=ALL.find(x=>isEx(x)&&!cardProgress(x).done); if(!k) return;
+    if(filter==='learn'){filter='all';document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.f==='all'));renderBoard()}
+    const el=document.getElementById('card-'+k.id); el.scrollIntoView({block:'start',inline:'center'}); el.classList.add('flash-on'); setTimeout(()=>{lit=el},0); return;
+  }
+  const wsb=e.target.closest('#ws button'); if(wsb){wsClick(+wsb.dataset.r,+wsb.dataset.c);return}
   const a=e.target.closest('[data-act]'); if(!a) return;
-  const act=a.dataset.act,pid=a.dataset.pid;
-  if(act==='close') closeCard();
+  const act=a.dataset.act,pid=a.dataset.pid,k=a.dataset.card?byId(a.dataset.card):null;
   if(act==='check') check(pid);
-  if(act==='showsol'){document.getElementById(pid+'-sol').hidden=false; const s=document.getElementById(pid+'-self'); if(s&&!S[pid]) s.hidden=false;}
+  if(act==='showsol'){document.getElementById(pid+'-sol').hidden=false;const s=document.getElementById(pid+'-self');if(s&&!S[pid])s.hidden=false}
   if(act==='selfok'){markOk(pid);a.hidden=true;const fb=document.getElementById(pid+'-fb');fb.className='fb good';fb.textContent='Gelöst ✓'}
-  if(act==='read'){S[cur.id]=S[cur.id]?0:1;save();a.textContent=S[cur.id]?'Als ungelesen markieren':'Gelesen ✓'}
-  if(act==='flip'){flashBack=true;renderFlash()}
-  if(act==='flashok'){S[cur.id+'-'+flashIdx]=1;save();flashBack=false;const open=cur.deck.map((_,i)=>i).filter(i=>!S[cur.id+'-'+i]);flashIdx=open.find(i=>i>flashIdx)??open[0];renderFlash()}
-  if(act==='flashno'){flashBack=false;const open=cur.deck.map((_,i)=>i).filter(i=>!S[cur.id+'-'+i]);flashIdx=open.find(i=>i>flashIdx)??open[0];renderFlash()}
-  if(act==='flashreset'){cur.deck.forEach((_,i)=>delete S[cur.id+'-'+i]);save();flashIdx=0;renderFlash()}
+  if(act==='read'){S[k.id]=S[k.id]?0:1;save();a.classList.toggle('on',!!S[k.id]);a.setAttribute('aria-pressed',!!S[k.id]);a.textContent=S[k.id]?'✓ gelesen':'gelesen?'}
+  if(act==='flip'){FL[k.id].back=true;renderFlash(k)}
+  if(act==='flashok'){S[k.id+'-'+FL[k.id].idx]=1;save();flashNext(k);renderFlash(k)}
+  if(act==='flashno'){flashNext(k);renderFlash(k)}
+  if(act==='flashreset'){k.deck.forEach((_,i)=>delete S[k.id+'-'+i]);save();FL[k.id]={idx:0,back:false};renderFlash(k)}
   if(act==='wsshow') wsPaint(true);
   if(act==='wsreset'){WORDS.forEach(w=>delete S['ws-'+w]);save();wsSel=null;wsPaint()}
 });
-document.addEventListener('click',e=>{
-  const b=e.target.closest('#ws button'); if(!b) return;
-  const r=+b.dataset.r,c=+b.dataset.c,fb=document.getElementById('wsfb');
+function wsClick(r,c){
+  const fb=document.getElementById('wsfb');
   if(!wsSel){wsSel=[r,c];wsPaint();fb.textContent='';return}
   const line=wsLine(wsSel[0],wsSel[1],r,c); wsSel=null;
   if(line&&line.length>1){const w=line.map(([y,x])=>GRID[y][x]).join(''),rw=[...w].reverse().join('');const hit=WORDS.find(x=>x===w||x===rw);
@@ -747,10 +772,9 @@ document.addEventListener('click',e=>{
     else{fb.className='fb bad';fb.textContent=w+' ist keiner der gesuchten Begriffe.'}}
   else{fb.className='fb bad';fb.textContent='Nur gerade Linien: waagerecht, senkrecht oder diagonal.'}
   wsPaint();
-});
-document.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(c){S[c.dataset.chk]=c.checked?1:0;save()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)closeCard();if(e.key==='Enter'&&e.target.matches('.part input')){const pid=e.target.closest('.part').id;check(pid)}});
-const _open=openCard; openCard=function(id){_open(id);if(cur&&cur.game==='ws')wsPaint()};
+}
+document.addEventListener('change',e=>{const c=e.target.closest('[data-chk]');if(c){S[c.dataset.chk]=c.checked?1:0;save();updateStatus(byId(c.dataset.chk.replace(/-c\d+$/,'')))}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.part input')){e.preventDefault();check(e.target.closest('.part').id)}});
 renderBoard();
 </script>
 
